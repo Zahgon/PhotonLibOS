@@ -96,16 +96,7 @@ const static auto code_str = ConstString::make_compact_str_array<uint16_t>(
     /*510*/ TSTRING("Not Extended"),
     /*511*/ TSTRING("Network Authentication Required"));
 
-std::string_view obsolete_reason(int code) {
-    uint8_t major = code / 100 - 1;
-    uint8_t minor = code % 100;
-    constexpr static auto entries = ConstString::accumulate_helper(
-        ConstString::TList<uint8_t, 4, 9, 9, 32, 12>());
-    if (unlikely(major >= entries.size())) return {};
-    auto i = entries.arr[major] + minor;
-    if (unlikely(i >= entries.arr[major + 1])) return {};
-    return code_str[i];
-}
+std::string_view obsolete_reason(int code) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace http
 }  // namespace net

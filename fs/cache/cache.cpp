@@ -32,19 +32,7 @@ ICachedFileSystem *new_full_file_cached_fs(IFileSystem *srcFs, IFileSystem *medi
                                            uint64_t periodInUs, uint64_t diskAvailInBytes,
                                            IOAlloc *allocator, int quotaDirLevel,
                                            CacheFnTransFunc fn_trans_func,
-                                           uint64_t storeCacheTTLUsecs) {
-    if (refillUnit % 4096 != 0 || !is_power_of_2(refillUnit)) {
-        LOG_ERROR_RETURN(EINVAL, nullptr, "refill Unit need to be aligned to 4KB and power of 2")
-    }
-    if (!allocator) {
-        allocator = new IOAlloc;
-    }
-    FileCachePool *pool = nullptr;
-    pool = new FileCachePool(mediaFs, capacityInGB, periodInUs, diskAvailInBytes, 
-                             refillUnit, storeCacheTTLUsecs);
-    pool->Init();
-    return new_cached_fs(srcFs, pool, 4096, allocator, fn_trans_func);
-}
+                                           uint64_t storeCacheTTLUsecs) { __builtin_trap() /* STUB: not implemented */; }
 
 using OC = ObjectCache<std::string, ICacheStore*>;
 ICachePool::ICachePool(uint32_t pool_size, uint32_t max_refilling, 
@@ -53,66 +41,18 @@ ICachePool::ICachePool(uint32_t pool_size, uint32_t max_refilling,
     : m_stores(new OC(store_cache_ttl_usecs)),
       m_max_refilling(max_refilling),
       m_refilling_threshold(refilling_threshold),
-      m_pin_write(pin_write) {
-    if (pool_size != 0) {
-        m_thread_pool = photon::new_thread_pool(pool_size, 128 * 1024ULL);
-        m_vcpu = photon::get_vcpu();
-    };
-}
+      m_pin_write(pin_write) { __builtin_trap() /* STUB: not implemented */; }
 
 #define cast(x) static_cast<OC*>(x)
-ICachePool::~ICachePool() {
-    stores_clear();
-    delete cast(m_stores);
-}
+ICachePool::~ICachePool() { __builtin_trap() /* STUB: not implemented */; }
 
 void ICachePool::stores_clear()
-{
-    if (m_thread_pool) {
-        auto pool = static_cast<photon::ThreadPoolBase*>(m_thread_pool);
-        m_thread_pool = nullptr;
-        photon::delete_thread_pool(pool);
-    }
-    cast(m_stores)->clear();
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
-ICacheStore* ICachePool::open(std::string_view filename, int flags, mode_t mode){
-    char store_name[4096];
-    auto len = this->fn_trans_func(filename, store_name, sizeof(store_name));
-    std::string_view store_sv = len ? std::string_view(store_name, len) : filename;
-    auto ctor = [&]() -> ICacheStore* {
-        auto cache_store = this->do_open(store_sv, flags, mode);
-        if (nullptr == cache_store) {
-            LOG_ERRNO_RETURN(0, nullptr, "fileCachePool_ open file failed, name : `", filename.data());
-        }
-        cache_store->set_store_key(store_sv);
-        cache_store->set_src_name(filename);
-        cache_store->set_pool(this);
-        struct stat st;
-        SET_STRUCT_STAT(&st);
-        st.st_size = -1;
-        if (cache_store->fstat(&st) == 0) {
-            cache_store->set_cached_size(st.st_size);
-            cache_store->set_actual_size(st.st_size);
-        }
-        cache_store->set_open_flags(flags);
-        return cache_store;
-    };
-    auto store = cast(m_stores)->acquire(store_sv, ctor);
-    if (store) {
-        auto cnt = store->ref_.fetch_add(1, std::memory_order_relaxed);
-        if (cnt) cast(m_stores)->release(store_sv);
-    }
-    return store;
-}
+ICacheStore* ICachePool::open(std::string_view filename, int flags, mode_t mode){ __builtin_trap() /* STUB: not implemented */; }
 
-void ICachePool::set_trans_func(CacheFnTransFunc fn_trans_func) {
-    this->fn_trans_func = fn_trans_func;
-}
+void ICachePool::set_trans_func(CacheFnTransFunc fn_trans_func) { __builtin_trap() /* STUB: not implemented */; }
 
-int ICachePool::store_release(ICacheStore* store, bool detach) {
-    cast(m_stores)->release(store->get_store_key(), detach, !detach);
-    return 0;
-}
+int ICachePool::store_release(ICacheStore* store, bool detach) { __builtin_trap() /* STUB: not implemented */; }
 }
 } // namespace photon::fs

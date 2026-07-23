@@ -26,68 +26,23 @@ public:
     OnEvents m_on_event;
 
     EventLoopImpl(Wait4Events wait, OnEvents on_event) :
-        m_wait(wait), m_on_event(on_event) { }
+        m_wait(wait), m_on_event(on_event) { __builtin_trap() /* STUB: not implemented */; }
 
     virtual ~EventLoopImpl()
-    {
-        stop();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual void run() override {
-        m_state = RUNNING;
-        __run();
-    }
+    virtual void run() override { __builtin_trap() /* STUB: not implemented */; }
     virtual void async_run() override
-    {
-        if (m_state != STOP)
-            return;
-        m_state = RUNNING;
-        m_thread = thread_create(&_run, this);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     static void* _run(void* loop)
-    {
-        static_cast<EventLoopImpl*>(loop)->__run();
-        return nullptr;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     void __run()
-    {
-        while(m_state == RUNNING)
-        {
-            m_state = WAITING;
-            while(true)
-            {
-                int ret = m_wait(this);
-                if (ret < 0 || m_state == STOPPING)
-                    goto exit;
-                if (ret > 0)
-                    break;
-            }
-            m_state = RUNNING;
-            m_on_event(this);
-        }
-
-    exit:
-        m_state = STOP;
-        m_cond.notify_all();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     virtual void stop() override
-    {
-        if (m_state <= STOP)
-            return;
-
-        auto state = m_state;
-        m_state = STOPPING;
-        if (state == WAITING && m_thread != nullptr)
-            thread_interrupt(m_thread);
-
-        while (m_state != STOP)
-            m_cond.wait_no_lock();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 };
 
 EventLoop* new_event_loop(EventLoop::Wait4Events wait,
                           EventLoop::OnEvents on_event)
-{
-    return new EventLoopImpl(wait, on_event);
-}
+{ __builtin_trap() /* STUB: not implemented */; }

@@ -48,91 +48,26 @@ namespace fs
         static Delegate<void> op;
         static ThreadPoolBase* pool;
         template<typename Func>
-        static void perform_helper(void* arg) {
-            auto callable = (Func*)arg;
-            (*callable)();
-            delete callable;
-        }
+        static void perform_helper(void* arg) { __builtin_trap() /* STUB: not implemented */; }
         template<typename Func>
         static void perform(uint64_t /*timeout*/, Func* act)
-        {
-            {
-                SCOPED_LOCK(lock);
-                op_queue.send(
-                    Delegate<void>(&ExportBase::perform_helper<Func>, act));
-            }
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         static int wait4events(void*, EventLoop*)
-        {
-            op = op_queue.recv();
-            if (!op) return -1;
-            return 1;
-
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         static int on_events(void*, EventLoop*)
-        {
-            ++ref;
-            thread* th = nullptr;
-            if (pool != nullptr)
-                th = pool->thread_create(&do_opq, nullptr);
-            else
-                th = photon::thread_create(&do_opq, nullptr);
-            photon::thread_yield_to(th); // let `th` to run and pop an op
-            return 0;
-        }
-        static void stop() {
-            {
-                SCOPED_LOCK(lock);
-                op_queue.send({});
-            }
-            while (evloop->state() != evloop->STOP) {
-                photon::thread_yield();
-            }
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
+        static void stop() { __builtin_trap() /* STUB: not implemented */; }
         static void* do_opq(void*)
-        {
-            DEFER({if (--ref == 0) cond.notify_all();});
-            auto func = op;
-            op = {};
-            if (func) func();
-            return nullptr;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         template<typename R, typename RT = typename AsyncResult<R>::result_type>
         void do_callback(uint32_t id, RT result, Done<R> done)
-        {
-            AsyncResult<R> ar;
-            ar.result = result;
-            ar.object = this;
-            ar.operation = id;
-            if (op_failed(ar.result))
-            {
-                ERRNO e(ar.error_number = errno);
-                LOG_DEBUG("failed to perform an action (ID = `) ", id, e);
-            }
-
-            int ret = done(&ar);
-            if (ret < 0)
-                LOG_ERROR("event notified, but got an error ", VALUE(ret), ERRNO());
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         bool op_failed(ssize_t r)
-        {
-            return r < 0;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         bool op_failed(void* ptr)
-        {
-            return ptr == nullptr;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         template <typename T>
-        static void safe_delete(T *&ptr) {
-            if (CURRENT) {
-                // in photon environment
-                delete ptr;
-            } else {
-                auto n_ptr = ptr;
-                perform(-1ULL, new auto ([n_ptr] { delete n_ptr; }));
-            }
-            ptr = nullptr;
-        }
+        static void safe_delete(T *&ptr) { __builtin_trap() /* STUB: not implemented */; }
     };
 
     __attribute__((visibility("hidden"))) spinlock ExportBase::lock;
@@ -157,19 +92,11 @@ namespace fs
         IFileXAttr* m_xattr;
         IAsyncFileSystem* m_fs;
         ExportAsAsyncFile(IFile* file, IAsyncFileSystem* fs)
-        {
-            m_file = file;
-            m_xattr = dynamic_cast<IFileXAttr*>(file);
-            m_fs = fs;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ~ExportAsAsyncFile()
-        {
-            safe_delete(m_file);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IAsyncFileSystem* filesystem() override
-        {
-            return m_fs;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC(ssize_t, read, void *buf, size_t count)
         {
             PERFORM(OPID_READ, m_file->read(buf, count));
@@ -292,45 +219,23 @@ namespace fs
             typename AsyncResult<R>::result_type ret;
             int err = 0;
 
-            AsyncWaiter() : _lock(_mtx) { }
+            AsyncWaiter() : _lock(_mtx) { __builtin_trap() /* STUB: not implemented */; }
             int on_done(AsyncResult<R>* r)
-            {
-                std::lock_guard<std::mutex> lock(_mtx);
-                ret = r->result;
-                err = r->error_number;
-                _got_it = true;
-                _cond.notify_all();
-                return 0;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             Done<R> done()
-            {
-                return {this, &AsyncWaiter<R>::on_done};
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             R wait()
-            {
-                while(!_got_it)
-                    _cond.wait(_lock, [this]{return _got_it;});
-                if (err) errno = err;
-                return (R)ret;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
         };
         virtual int vioctl(int request, va_list args) override
-        {
-            AsyncWaiter<int> w;
-            auto done = w.done();
-            uint64_t timeout = -1;
-            PERFORM(OPID_VIOCTL, m_file->vioctl(request, args));
-            return w.wait();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
     class ExportAsAsyncDIR : public ExportBase, public AsyncDIR
     {
     public:
         DIR* m_dirp;
-        ExportAsAsyncDIR(DIR* dirp) : m_dirp(dirp) { }
-        virtual ~ExportAsAsyncDIR() {
-            safe_delete(m_dirp);
-        }
+        ExportAsAsyncDIR(DIR* dirp) : m_dirp(dirp) { __builtin_trap() /* STUB: not implemented */; }
+        virtual ~ExportAsAsyncDIR() { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC0(int, closedir)
         {
             PERFORM(OPID_CLOSEDIR, m_dirp->closedir());
@@ -344,19 +249,13 @@ namespace fs
             PERFORM(OPID_NEXTDIR, m_dirp->next());
         }
         int _rewinddir()
-        {
-            m_dirp->rewinddir();
-            return 0;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC0(void, rewinddir)
         {
             PERFORM(OPID_REWINDDIR, _rewinddir());
         }
         int _seekdir(long long loc)
-        {
-            m_dirp->seekdir(loc);
-            return 0;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC(void, seekdir, long long loc)
         {
             PERFORM(OPID_SEEKDIR, _seekdir(loc));
@@ -372,22 +271,13 @@ namespace fs
         IFileSystem* m_fs;
         IFileSystemXAttr* m_xattr;
         ExportAsAsyncFS(IFileSystem* fs) : m_fs(fs)
-        {
-            m_xattr = dynamic_cast<IFileSystemXAttr*>(fs);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
 
-        virtual ~ExportAsAsyncFS() {
-            safe_delete(m_fs);
-        }
+        virtual ~ExportAsAsyncFS() { __builtin_trap() /* STUB: not implemented */; }
         IAsyncFile* wrap(IFile* file)
-        {
-            return !file ? nullptr :
-            new ExportAsAsyncFile(file, this);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual Object* get_underlay_object(int i) override
-        {
-            return m_fs;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC(IAsyncFile*, open, const char *pathname, int flags)
         {
             PERFORM(OPID_OPEN, wrap(m_fs->open(pathname, flags)));
@@ -485,10 +375,7 @@ namespace fs
             PERFORM(OPID_SYNCFS, m_fs->syncfs());
         }
         AsyncDIR* wrap(DIR* dirp)
-        {
-            return !dirp ? nullptr :
-            new ExportAsAsyncDIR(dirp);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         OVERRIDE_ASYNC(AsyncDIR*, opendir, const char *name)
         {
             PERFORM(OPID_OPENDIR, wrap(m_fs->opendir(name)));
@@ -551,63 +438,14 @@ namespace fs
         }
     };
     int exportfs_init(uint32_t thread_pool_capacity)
-    {
-        if (photon::CURRENT == nullptr) {
-            LOG_ERROR_RETURN(ENOSYS, -1, "photon not initialized");
-        }
-        if (evloop)
-            LOG_ERROR_RETURN(EALREADY, -1, "already inited");
-
-        evloop = new_event_loop({nullptr, &ExportBase::wait4events},
-                                {nullptr, &ExportBase::on_events});
-        if (!evloop)
-            // currently it will never trigger this branch
-            // cause the new_event_loop just return `new EventLoopImpl(wait, on_event)`
-            // when something wrong happend in the constructor
-            // an Exception will be thrown.
-            LOG_ERROR_RETURN(EFAULT, -1, "failed to create event loop");
-
-        ExportBase::ref = 1;
-        if (thread_pool_capacity != 0) ExportBase::pool = new_thread_pool(thread_pool_capacity);
-        evloop->async_run();
-        LOG_INFO(" OK");
-        return 0;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     int exportfs_fini()
-    {
-        if (photon::CURRENT == nullptr) {
-            LOG_ERROR_RETURN(ENOSYS, -1, "photon not initialized");
-        }
-        if (!evloop)
-            LOG_ERROR_RETURN(ENOSYS, -1, "not inited yet");
-
-        ExportBase::stop();
-        --ExportBase::ref;
-        while (ExportBase::ref != 0)
-        {
-            ExportBase::cond.wait_no_lock();
-        }
-        safe_delete(evloop);
-        evloop = nullptr;
-        if (ExportBase::pool != nullptr) delete_thread_pool(ExportBase::pool);
-        ExportBase::pool = nullptr;
-        while (!ExportBase::op_queue.empty()) {
-            auto cb = ExportBase::op_queue.recv();
-            cb();
-        }
-        return 0;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IAsyncFile* export_as_async_file(IFile* file)
-    {
-        return new ExportAsAsyncFile(file, nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IAsyncFileSystem* export_as_async_fs(IFileSystem* fs)
-    {
-        return new ExportAsAsyncFS(fs);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     AsyncDIR* export_as_async_dir(DIR* dir)
-    {
-        return new ExportAsAsyncDIR(dir);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 }
 }

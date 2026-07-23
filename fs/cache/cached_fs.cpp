@@ -34,135 +34,59 @@ public:
           fileCachePool_(fileCachePool),
           pageSize_(pageSize),
           allocator_(allocator),
-          xattrFs_(dynamic_cast<IFileSystemXAttr *>(srcFs)) {
-              fileCachePool_->set_trans_func(fn_trans_func);
-          }
+          xattrFs_(dynamic_cast<IFileSystemXAttr *>(srcFs)) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~CachedFs() { delete fileCachePool_; }
+    ~CachedFs() { __builtin_trap() /* STUB: not implemented */; }
 
-    IFile *open(const char *pathname, int flags, mode_t mode) override {
-        auto cache_store = fileCachePool_->open(pathname, O_CREAT | O_RDWR | (flags & (~O_ACCMODE)), 0644);
-        if (nullptr == cache_store) {
-            LOG_ERRNO_RETURN(0, nullptr, "fileCachePool_ open file failed, name : `", pathname)
-        }
+    IFile *open(const char *pathname, int flags, mode_t mode) override { __builtin_trap() /* STUB: not implemented */; }
 
-        cache_store->set_src_fs(srcFs_);
-        cache_store->set_page_size(pageSize_);
-        cache_store->set_allocator(allocator_);
-        if ((flags&O_CREAT) && (flags&O_WRITE_BACK) &&
-            cache_store->get_src_file(nullptr, (flags & (~O_ACCMODE)) | O_RDWR) != 0) {
-            cache_store->release();
-            LOG_ERRNO_RETURN(0, nullptr, "Get source file failed");
-        }
+    IFile *open(const char *pathname, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
-        auto ret = new_cached_file(cache_store, pageSize_, this);
-        if (ret == nullptr) {  // if create file is failed
-            // cache_store must be release, or will leak
-            cache_store->release();
-        }
-        return ret;
-    }
+    int mkdir(const char *pathname, mode_t mode) override { __builtin_trap() /* STUB: not implemented */; }
 
-    IFile *open(const char *pathname, int flags) override {
-        return open(pathname, flags, 0);  // mode and flags are meaningless in RoCacheFS::open(2)(3)
-    }
+    int rmdir(const char *pathname) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int mkdir(const char *pathname, mode_t mode) override {
-        return srcFs_ ? srcFs_->mkdir(pathname, mode) : -1;
-    }
+    ssize_t readlink(const char *path, char *buf, size_t bufsiz) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int rmdir(const char *pathname) override { return srcFs_ ? srcFs_->rmdir(pathname) : -1; }
+    int rename(const char *oldname, const char *newname) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t readlink(const char *path, char *buf, size_t bufsiz) override {
-        return srcFs_ ? srcFs_->readlink(path, buf, bufsiz) : -1;
-    }
+    int unlink(const char *filename) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int rename(const char *oldname, const char *newname) override {
-        auto ret = fileCachePool_->rename(oldname, newname);
-        return srcFs_ ? srcFs_->rename(oldname, newname) : ret;
-    }
+    int statfs(const char *path, struct statfs *buf) override { __builtin_trap() /* STUB: not implemented */; }
+    int statvfs(const char *path, struct statvfs *buf) override { __builtin_trap() /* STUB: not implemented */; }
+    int stat(const char *path, struct stat *buf) override { __builtin_trap() /* STUB: not implemented */; }
+    int lstat(const char *path, struct stat *buf) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int unlink(const char *filename) override {
-        auto cache_store = fileCachePool_->open(filename, O_RDONLY, 0);
-        if (cache_store != nullptr) {
-            cache_store->set_cached_size(0, EVICT_RECYCLE|EVICT_FTRUNCATE);
-            cache_store->release(true);
-        }
-        auto ret = fileCachePool_->evict(filename);
-        return srcFs_ ? srcFs_->unlink(filename) : ret;
-    }
+    int access(const char *pathname, int mode) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int statfs(const char *path, struct statfs *buf) override {
-        return srcFs_ ? srcFs_->statfs(path, buf) : -1;
-    }
-    int statvfs(const char *path, struct statvfs *buf) override {
-        return srcFs_ ? srcFs_->statvfs(path, buf) : -1;
-    }
-    int stat(const char *path, struct stat *buf) override {
-        return srcFs_ ? srcFs_->stat(path, buf) : -1;
-    }
-    int lstat(const char *path, struct stat *buf) override {
-        return srcFs_ ? srcFs_->lstat(path, buf) : -1;
-    }
+    DIR *opendir(const char *name) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int access(const char *pathname, int mode) override {
-        if (srcFs_) return srcFs_->access(pathname, mode);
-        auto cache_store = fileCachePool_->open(pathname, O_RDONLY, 0);
-        if (cache_store == nullptr) return -1;
-        cache_store->release();
-        return 0;
-    }
+    IFileSystem *get_source() override { __builtin_trap() /* STUB: not implemented */; }
 
-    DIR *opendir(const char *name) override { return srcFs_ ? srcFs_->opendir(name) : nullptr; }
+    int set_source(IFileSystem *src) override { __builtin_trap() /* STUB: not implemented */; }
 
-    IFileSystem *get_source() override { return srcFs_; }
+    ICachePool *get_pool() override { __builtin_trap() /* STUB: not implemented */; }
 
-    int set_source(IFileSystem *src) override {
-        srcFs_ = src;
-        return 0;
-    }
+    int set_pool(ICachePool* pool) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ICachePool *get_pool() override { return fileCachePool_; }
-
-    int set_pool(ICachePool* pool) override {
-        fileCachePool_ = pool;
-        return 0;
-    }
-
-    ssize_t getxattr(const char *path, const char *name, void *value, size_t size) override {
-        return xattrFs_ ? xattrFs_->getxattr(path, name, value, size) : -1;
-    }
+    ssize_t getxattr(const char *path, const char *name, void *value, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
     virtual ssize_t lgetxattr(const char *path, const char *name, void *value,
-                              size_t size) override {
-        return xattrFs_ ? xattrFs_->lgetxattr(path, name, value, size) : -1;
-    }
+                              size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t listxattr(const char *path, char *list, size_t size) override {
-        return xattrFs_ ? xattrFs_->listxattr(path, list, size) : -1;
-    }
+    ssize_t listxattr(const char *path, char *list, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t llistxattr(const char *path, char *list, size_t size) override {
-        return xattrFs_ ? xattrFs_->llistxattr(path, list, size) : -1;
-    }
+    ssize_t llistxattr(const char *path, char *list, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
     int setxattr(const char *path, const char *name, const void *value, size_t size,
-                 int flags) override {
-        return xattrFs_ ? xattrFs_->setxattr(path, name, value, size, flags) : -1;
-    }
+                 int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
     int lsetxattr(const char *path, const char *name, const void *value, size_t size,
-                  int flags) override {
-        return xattrFs_ ? xattrFs_->lsetxattr(path, name, value, size, flags) : -1;
-    }
+                  int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int removexattr(const char *path, const char *name) override {
-        return xattrFs_ ? xattrFs_->removexattr(path, name) : -1;
-    }
+    int removexattr(const char *path, const char *name) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int lremovexattr(const char *path, const char *name) override {
-        return xattrFs_ ? xattrFs_->lremovexattr(path, name) : -1;
-    }
+    int lremovexattr(const char *path, const char *name) override { __builtin_trap() /* STUB: not implemented */; }
 
     UNIMPLEMENTED_POINTER(IFile *creat(const char *pathname, mode_t mode));
     UNIMPLEMENTED(int symlink(const char *oldname, const char *newname));
@@ -199,181 +123,71 @@ public:
     CachedFile(ICacheStore *cache_store, size_t pageSize, IFileSystem *fs)
         : cache_store_(cache_store),
           pageSize_(pageSize),
-          fs_(fs) {}
+          fs_(fs) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~CachedFile() { cache_store_->release(); }
+    ~CachedFile() { __builtin_trap() /* STUB: not implemented */; }
 
-    IFileSystem *filesystem() override { return fs_; }
+    IFileSystem *filesystem() override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t pread(void *buf, size_t count, off_t offset) override {
-        struct iovec v { buf, count };
-        return preadv(&v, 1, offset);
-    }
+    ssize_t pread(void *buf, size_t count, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t preadv(const struct iovec *iov, int iovcnt, off_t offset) override {
-        return preadv2(iov, iovcnt, offset, 0);
-    }
+    ssize_t preadv(const struct iovec *iov, int iovcnt, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override {
-        return cache_store_->preadv2(iov, iovcnt, offset, flags);
-    }
+    ssize_t preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
     //  pwrite* need to be aligned to 4KB for avoiding write padding.
-    ssize_t pwrite(const void *buf, size_t count, off_t offset) override {
-        struct iovec v { const_cast<void *>(buf), count };
-        return pwritev(&v, 1, offset);
-    }
+    ssize_t pwrite(const void *buf, size_t count, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t pwritev(const struct iovec *iov, int iovcnt, off_t offset) override {
-        return pwritev2(iov, iovcnt, offset, 0);
-    }
+    ssize_t pwritev(const struct iovec *iov, int iovcnt, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override {
-        return cache_store_->pwritev2(iov, iovcnt, offset, flags);
-    }
+    ssize_t pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fstat(struct stat *buf) override {
-        DEFER({buf->st_ino = cache_store_->get_handle();});
-        auto size = cache_store_->get_actual_size();
-        if (size % pageSize_ != 0) {
-            buf->st_size = size;
-            return 0;
-        }
-        IFile *src_file = nullptr;
-        if (cache_store_->get_src_file(&src_file) != 0) return -1;
-        if (src_file) return src_file->fstat(buf);
-        return cache_store_->fstat(buf);
-    }
+    int fstat(struct stat *buf) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int close() override { return cache_store_->close(); }
+    int close() override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t read(void *buf, size_t count) override {
-        struct iovec v { buf, count };
-        return readv(&v, 1);
-    }
+    ssize_t read(void *buf, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t readv(const struct iovec *iov, int iovcnt) override {
-        auto ret = preadv(iov, iovcnt, readOffset_);
-        if (ret > 0) {
-            readOffset_ += ret;
-        }
-        return ret;
-    }
+    ssize_t readv(const struct iovec *iov, int iovcnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t write(const void *buf, size_t count) override {
-        struct iovec v { const_cast<void *>(buf), count };
-        return writev(&v, 1);
-    }
+    ssize_t write(const void *buf, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t writev(const struct iovec *iov, int iovcnt) override {
-        auto ret = pwritev(iov, iovcnt, writeOffset_);
-        if (ret > 0) {
-            writeOffset_ += ret;
-        }
-        return ret;
-    }
+    ssize_t writev(const struct iovec *iov, int iovcnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int query(off_t offset, size_t count) override {
-        auto ret = cache_store_->queryRefillRange(offset, count);
-        if (ret.first < 0) return -1;
-        return ret.second;
-    }
+    int query(off_t offset, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 
     //  offset and len must be aligned 4k, otherwise it's useless.
     //  !!! need ensure no other read operation, otherwise read may read hole data(zero).
-    int fallocate(int mode, off_t offset, off_t len) override {
-        if (len == 0) return 0;
-        if (offset < 0) offset = 0;
-        if (len == -1) {
-            return cache_store_->evict(offset, len);
-        }
-        uint64_t end = photon::sat_add(offset, len);
-        if (offset % pageSize_ != 0) offset = offset / pageSize_ * pageSize_;
-        if (end % pageSize_ != 0) end = photon::sat_add(end, pageSize_ - 1) / pageSize_ * pageSize_;
-        return cache_store_->evict(offset, end - offset);
-    }
+    int fallocate(int mode, off_t offset, off_t len) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fadvise(off_t offset, off_t len, int advice) override {
-        if (advice == POSIX_FADV_WILLNEED) {
-            ssize_t ret = cache_store_->prefetch(len, offset, 0);
-            if (ret < 0) {
-                LOG_ERROR_RETURN(0, -1, "prefetch read failed, ret: `", ret);
-            }
-            return 0;
-        }
-        LOG_ERRNO_RETURN(ENOSYS, -1, "advice ` is not implemented", advice);
-    }
+    int fadvise(off_t offset, off_t len, int advice) override { __builtin_trap() /* STUB: not implemented */; }
 
-    IFile *get_source() override {
-        IFile *src = nullptr;
-        if (cache_store_->get_src_file(&src) != 0) return nullptr;
-        return src;
-    }
+    IFile *get_source() override { __builtin_trap() /* STUB: not implemented */; }
 
-    inline void get_source_filexattr() {
-        if (!source_filexattr_) {
-            auto sfile = get_source();
-            source_filexattr_ = dynamic_cast<IFileXAttr *>(sfile);
-        }
-    }
+    inline void get_source_filexattr() { __builtin_trap() /* STUB: not implemented */; }
 
     // set the source file system, and enable `auto_refill`
-    int set_source(IFile *src) override {
-        cache_store_->set_src_file(src);
-        return 0;
-    }
+    int set_source(IFile *src) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ICacheStore *get_store() override { return cache_store_; }
+    ICacheStore *get_store() override { __builtin_trap() /* STUB: not implemented */; }
 
-    int ftruncate(off_t length) override {
-        if (length < 0) length = 0;
-        cache_store_->set_cached_size(length, EVICT_FTRUNCATE);
-        if (cache_store_->get_open_flags() & O_WRITE_BACK) {
-            IFile *src_rwfile = nullptr;
-            if (cache_store_->get_src_file(&src_rwfile, O_RDWR) != 0 && errno != ENOENT) return -1;
-            if (src_rwfile) return src_rwfile->ftruncate(length);
-        } else {
-            cache_store_->set_actual_size(length);
-        }
-        return 0;
-    }
+    int ftruncate(off_t length) override { __builtin_trap() /* STUB: not implemented */; }
 
-    std::string_view get_pathname() { return get_store()->get_src_name(); }
+    std::string_view get_pathname() { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t fgetxattr(const char *name, void *value, size_t size) override {
-        get_source_filexattr();
-        return source_filexattr_ ? source_filexattr_->fgetxattr(name, value, size) : -1;
-    }
+    ssize_t fgetxattr(const char *name, void *value, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t flistxattr(char *list, size_t size) override {
-        get_source_filexattr();
-        return source_filexattr_ ? source_filexattr_->flistxattr(list, size) : -1;
-    }
+    ssize_t flistxattr(char *list, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fsetxattr(const char *name, const void *value, size_t size, int flags) override {
-        get_source_filexattr();
-        return source_filexattr_ ? source_filexattr_->fsetxattr(name, value, size, flags) : -1;
-    }
+    int fsetxattr(const char *name, const void *value, size_t size, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fremovexattr(const char *name) override {
-        get_source_filexattr();
-        return source_filexattr_ ? source_filexattr_->fremovexattr(name) : -1;
-    }
+    int fremovexattr(const char *name) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fsync() override {
-        return cache_store_->fdatasync();
-    }
+    int fsync() override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fdatasync() override {
-        return cache_store_->fdatasync();
-    }
+    int fdatasync() override { __builtin_trap() /* STUB: not implemented */; }
 
-    int vioctl(int request, va_list args) override {
-        IFile *src_rwfile = nullptr;
-        if (cache_store_->get_src_file(&src_rwfile, O_RDWR) != 0) return -1;
-        if (!src_rwfile) LOG_ERROR_RETURN(0, -1, "source rw file is null");
-        return src_rwfile->vioctl(request, args);
-    }
+    int vioctl(int request, va_list args) override { __builtin_trap() /* STUB: not implemented */; }
 
     UNIMPLEMENTED(off_t lseek(off_t offset, int whence));
     UNIMPLEMENTED(int fchmod(mode_t mode));
@@ -391,16 +205,9 @@ protected:
 };
 
 ICachedFileSystem *new_cached_fs(IFileSystem *src, ICachePool *pool, uint64_t pageSize,
-                                 IOAlloc *allocator, CacheFnTransFunc fn_trans_func) {
-    if (!allocator) {
-        allocator = new IOAlloc;
-    }
-    return new CachedFs(src, pool, pageSize, allocator, fn_trans_func);
-}
+                                 IOAlloc *allocator, CacheFnTransFunc fn_trans_func) { __builtin_trap() /* STUB: not implemented */; }
 
-ICachedFile *new_cached_file(ICacheStore *store, uint64_t pageSize, IFileSystem *fs) {
-    return new CachedFile(store, pageSize, fs);
-}
+ICachedFile *new_cached_file(ICacheStore *store, uint64_t pageSize, IFileSystem *fs) { __builtin_trap() /* STUB: not implemented */; }
 }  
 }//  namespace photon::fs
 

@@ -26,92 +26,36 @@ public:
 
     ExecutorImpl(int init_ev, int init_io, const PhotonOptions& options,
                  const ExecutorQueueOption& queue_options)
-        : queue(queue_options.max_yield_turn, queue_options.max_yield_usec) {
-        th.reset(
-            new std::thread(&ExecutorImpl::launch, this, init_ev, init_io, options));
-    }
+        : queue(queue_options.max_yield_turn, queue_options.max_yield_usec) { __builtin_trap() /* STUB: not implemented */; }
 
-    ExecutorImpl() {}
+    ExecutorImpl() { __builtin_trap() /* STUB: not implemented */; }
 
-    ~ExecutorImpl() {
-        queue.send({});
-        if (th) {
-            if (std::this_thread::get_id() == th->get_id()) {
-                // Self-destruction: called from within the worker thread.
-                th->detach();
-                while (running) photon::thread_yield();
-            } else {
-                th->join();
-            }
-        } else {
-            while (pool) photon::thread_yield();
-        }
-
-    }
+    ~ExecutorImpl() { __builtin_trap() /* STUB: not implemented */; }
 
     struct CallArg {
         Delegate<void> task;
         photon::thread *backth;
     };
 
-    static void *do_event(void *arg) {
-        auto a = (CallArg *)arg;
-        auto task = a->task;
-        photon::thread_yield_to(a->backth);
-        task();
-        return nullptr;
-    }
+    static void *do_event(void *arg) { __builtin_trap() /* STUB: not implemented */; }
 
-    void main_loop() {
-        CallArg arg;
-        arg.backth = photon::CURRENT;
-        for (;;) {
-            arg.task = queue.recv();
-            if (!arg.task) {
-                return;
-            }
-            auto th =
-                pool->thread_create(&ExecutorImpl::do_event, (void *)&arg);
-            photon::thread_yield_to(th);
-        }
-    }
+    void main_loop() { __builtin_trap() /* STUB: not implemented */; }
 
-    void do_loop() {
-        running = true;
-        DEFER(running = false);
-        pth = photon::CURRENT;
-        pool = photon::new_thread_pool(32);
-        LOG_INFO("worker start");
-        main_loop();
-        LOG_INFO("worker finished");
-        photon::delete_thread_pool(pool);
-        pool = nullptr;
-    }
+    void do_loop() { __builtin_trap() /* STUB: not implemented */; }
 
-    void launch(int init_ev, int init_io, const PhotonOptions& options) {
-        photon::init(init_ev, init_io, options);
-        DEFER(photon::fini());
-        do_loop();
-    }
+    void launch(int init_ev, int init_io, const PhotonOptions& options) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Executor::Executor(int init_ev, int init_io, const PhotonOptions& options,
                    const ExecutorQueueOption& queue_options)
-    : e(new Executor::ExecutorImpl(init_ev, init_io, options, queue_options)) {}
+    : e(new Executor::ExecutorImpl(init_ev, init_io, options, queue_options)) { __builtin_trap() /* STUB: not implemented */; }
 
-Executor::Executor(create_on_current_vcpu) : e(new Executor::ExecutorImpl()) {}
+Executor::Executor(create_on_current_vcpu) : e(new Executor::ExecutorImpl()) { __builtin_trap() /* STUB: not implemented */; }
 
-Executor::~Executor() { delete e; }
+Executor::~Executor() { __builtin_trap() /* STUB: not implemented */; }
 
-void Executor::_issue(ExecutorImpl *e, Delegate<void> act) {
-    e->queue.send<ThreadPause>(act);
-}
+void Executor::_issue(ExecutorImpl *e, Delegate<void> act) { __builtin_trap() /* STUB: not implemented */; }
 
-Executor *Executor::export_as_executor() {
-    auto ret = new Executor(create_on_current_vcpu());
-    auto th = photon::thread_create11(&Executor::ExecutorImpl::do_loop, ret->e);
-    photon::thread_yield_to(th);
-    return ret;
-}
+Executor *Executor::export_as_executor() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace photon

@@ -23,30 +23,10 @@ namespace photon {
 
 static thread_local ResetHandle *list = nullptr;
 
-ResetHandle::ResetHandle() {
-    LOG_DEBUG("push ", VALUE(this));
-    if (list == nullptr) {
-        list = this;
-    } else {
-        list->insert_tail(this);
-    }
-}
+ResetHandle::ResetHandle() { __builtin_trap() /* STUB: not implemented */; }
 
-ResetHandle::~ResetHandle() {
-    LOG_DEBUG("erase ", VALUE(this));
-    auto nx = this->remove_from_list();
-    if (this == list)
-        list = nx;
-}
+ResetHandle::~ResetHandle() { __builtin_trap() /* STUB: not implemented */; }
 
-void reset_all_handle() {
-    if (list == nullptr)
-        return;
-    LOG_INFO("reset all handle called");
-    for (auto handler : *list) {
-        LOG_DEBUG("reset ", VALUE(handler));
-        handler->reset();
-    }
-}
+void reset_all_handle() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace photon

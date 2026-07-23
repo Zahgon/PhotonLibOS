@@ -38,199 +38,68 @@ protected:
     int fd;
     const size_t m_max_msg_size;
 
-    int set_fd_nonblocking(int fd) {
-        int flags = fcntl(fd, F_GETFL, 0);
-        return (flags < 0) ? flags : fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-    }
+    int set_fd_nonblocking(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
 public:
     DatagramSocketBase(int AF, size_t maxsize)
-        : fd(AF), m_max_msg_size(maxsize) {}
+        : fd(AF), m_max_msg_size(maxsize) { __builtin_trap() /* STUB: not implemented */; }
 
-    int init(int nfd) {
-        auto AF = fd;
-        constexpr static auto FLAG = SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC;
-        fd = (nfd >= 0) ? nfd : (socket(AF, FLAG, 0));
-        return fd < 0;
-    }
+    int init(int nfd) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~DatagramSocketBase() override {
-        if (fd != -1) ::close(fd);
-    }
+    ~DatagramSocketBase() override { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual uint64_t flags() override {
-        return 0;  // not reliable and not preserve orders
-    }
+    virtual uint64_t flags() override { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual uint64_t max_message_size() override { return m_max_msg_size; }
+    virtual uint64_t max_message_size() override { __builtin_trap() /* STUB: not implemented */; }
 
-    int do_connect(const sockaddr_storage* s) {
-        return DOIO_ONCE(::connect(fd, s->get_sockaddr(), s->get_socklen()), wait_for_fd_writable(fd, m_timeout));
-    }
+    int do_connect(const sockaddr_storage* s) { __builtin_trap() /* STUB: not implemented */; }
 
-    int do_bind(const sockaddr_storage* s) {
-        return ::bind(fd, s->get_sockaddr(), s->get_socklen());
-    }
+    int do_bind(const sockaddr_storage* s) { __builtin_trap() /* STUB: not implemented */; }
     ssize_t do_send(const iovec* iov, int iovcnt, sockaddr* addr,
-                    size_t addrlen, int flags = 0) {
-        flags |= MSG_NOSIGNAL;
-        struct msghdr hdr {
-            .msg_name = (void*)addr,
-            .msg_namelen = (socklen_t)addrlen,
-            .msg_iov = (iovec*)iov,
-            .msg_iovlen = (decltype(msghdr::msg_iovlen))iovcnt,
-            .msg_control = nullptr,
-            .msg_controllen = 0,
-            .msg_flags = 0,
-        };
-        return DOIO_ONCE(::sendmsg(fd, &hdr, MSG_DONTWAIT | flags),
-                     wait_for_fd_writable(fd, m_timeout));
-    }
+                    size_t addrlen, int flags = 0) { __builtin_trap() /* STUB: not implemented */; }
     ssize_t do_recv(const iovec* iov, int iovcnt, sockaddr* addr,
-                    size_t* addrlen, int flags) {
-        struct msghdr hdr {
-            .msg_name = (void*)addr,
-            .msg_namelen = addrlen ? (socklen_t)*addrlen : 0,
-            .msg_iov = (iovec*)iov,
-            .msg_iovlen = (decltype(msghdr::msg_iovlen))iovcnt,
-            .msg_control = nullptr,
-            .msg_controllen = 0,
-            .msg_flags = 0,
-        };
-        auto ret = DOIO_ONCE(::recvmsg(fd, &hdr, MSG_DONTWAIT | flags),
-                         wait_for_fd_readable(fd, m_timeout));
-        if (addrlen) *addrlen = hdr.msg_namelen;
-        return ret;
-    }
-    virtual Object* get_underlay_object(uint64_t recursion) override {
-        return (Object*)(uint64_t)fd;
-    }
+                    size_t* addrlen, int flags) { __builtin_trap() /* STUB: not implemented */; }
+    virtual Object* get_underlay_object(uint64_t recursion) override { __builtin_trap() /* STUB: not implemented */; }
     virtual int setsockopt(int level, int option_name, const void* option_value,
-                           socklen_t option_len) override {
-        return photon::net::setsockopt(fd, level, option_name, option_value, option_len);
-    };
+                           socklen_t option_len) override { __builtin_trap() /* STUB: not implemented */; };
     virtual int getsockopt(int level, int option_name, void* option_value,
-                           socklen_t* option_len) override {
-        return photon::net::getsockopt(fd, level, option_name, option_value, option_len);
-    }
+                           socklen_t* option_len) override { __builtin_trap() /* STUB: not implemented */; }
     // get/set timeout, in us, (default +∞)
-    virtual uint64_t timeout() const override { return m_timeout; }
-    virtual void timeout(uint64_t tm) override { m_timeout = tm; }
-    virtual int getsockname(EndPoint& addr) override {
-        return get_socket_name(fd, addr);
-    }
-    virtual int getpeername(EndPoint& addr) override {
-        return get_peer_name(fd, addr);
-    }
-    virtual int getsockname(char* path, size_t count) override {
-        return get_socket_name(fd, path, count);
-    }
-    virtual int getpeername(char* path, size_t count) override {
-        return get_peer_name(fd, path, count);
-    }
+    virtual uint64_t timeout() const override { __builtin_trap() /* STUB: not implemented */; }
+    virtual void timeout(uint64_t tm) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int getsockname(EndPoint& addr) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int getpeername(EndPoint& addr) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int getsockname(char* path, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int getpeername(char* path, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class UDP : public DatagramSocketBase {
 public:
     using DatagramSocketBase::DatagramSocketBase;
-    virtual int connect(const Addr* addr, size_t addr_len) override {
-        auto ep = (EndPoint*)addr;
-        assert(ep && addr_len == sizeof(*ep));
-        sockaddr_storage s(*ep);
-        return do_connect(&s);
-    }
-    virtual int bind(const Addr* addr, size_t addr_len) override {
-        auto ep = (EndPoint*)addr;
-        assert(ep && addr_len == sizeof(*ep));
-        sockaddr_storage s(*ep);
-        return do_bind(&s);
-    }
+    virtual int connect(const Addr* addr, size_t addr_len) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int bind(const Addr* addr, size_t addr_len) override { __builtin_trap() /* STUB: not implemented */; }
     virtual ssize_t send(const struct iovec* iov, int iovcnt, const Addr* addr,
-                         size_t addr_len, int flags = 0) override {
-        auto ep = (EndPoint*)addr;
-        if (likely(!ep) || unlikely(addr_len != sizeof(*ep)))
-            return do_send(iov, iovcnt, nullptr, 0, flags);
-        assert(addr_len == sizeof(*ep));
-        sockaddr_storage s(*ep);
-        return do_send(iov, iovcnt, s.get_sockaddr(), s.get_socklen(), flags);
-    }
+                         size_t addr_len, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
     virtual ssize_t recv(const struct iovec* iov, int iovcnt, Addr* addr,
-                         size_t* addr_len, int flags) override {
-        auto ep = (EndPoint*)addr;
-        if (likely(!ep || !addr_len) || unlikely(*addr_len != sizeof(*ep))) {
-            return do_recv(iov, iovcnt, nullptr, 0, flags);
-        }
-
-        sockaddr_storage s(*ep);
-        size_t alen = s.get_socklen();
-        auto ret = do_recv(iov, iovcnt, s.get_sockaddr(), &alen, flags);
-        if (ret >= 0) {
-            *ep = s.to_endpoint();
-            *addr_len = alen;
-        }
-        return ret;
-    }
+                         size_t* addr_len, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // UNIX-domain socket for datagram
 class UDS : public DatagramSocketBase {
 public:
     using DatagramSocketBase::DatagramSocketBase;
-    struct sockaddr_un to_addr_un(const void* addr, size_t addr_len) {
-        struct sockaddr_un un;
-        fill_uds_path(un, (char*)addr, addr_len);
-        return un;
-    }
-    virtual int connect(const Addr* addr, size_t addr_len) override {
-        auto un = to_addr_un(addr, addr_len);
-        sockaddr_storage s(un);
-        return do_connect(&s);
-    }
-    virtual int bind(const Addr* addr, size_t addr_len) override {
-        auto un = to_addr_un(addr, addr_len);
-        sockaddr_storage s(un);
-        return do_bind(&s);
-    }
+    struct sockaddr_un to_addr_un(const void* addr, size_t addr_len) { __builtin_trap() /* STUB: not implemented */; }
+    virtual int connect(const Addr* addr, size_t addr_len) override { __builtin_trap() /* STUB: not implemented */; }
+    virtual int bind(const Addr* addr, size_t addr_len) override { __builtin_trap() /* STUB: not implemented */; }
     virtual ssize_t send(const struct iovec* iov, int iovcnt, const Addr* addr,
-                         size_t addr_len, int flags = 0) override {
-        if (likely(!addr)) return do_send(iov, iovcnt, nullptr, 0, flags);
-
-        auto un = to_addr_un(addr, addr_len);
-        return do_send(iov, iovcnt, (sockaddr*)&un, sizeof(un), flags);
-    }
+                         size_t addr_len, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
     virtual ssize_t recv(const struct iovec* iov, int iovcnt, Addr* addr,
-                         size_t* addr_len, int flags) override {
-        if (likely(!addr || !addr_len || !*addr_len))
-            return do_recv(iov, iovcnt, nullptr, 0, flags);
-
-        sockaddr_un un;
-        size_t alen = sizeof(un);
-        auto ret = do_recv(iov, iovcnt, (sockaddr*)&un, &alen, flags);
-        if (ret >= 0) {
-            if (un.sun_family != AF_UNIX) return -1;
-            size_t len = strlen(un.sun_path) + 1;
-            if (len <= *addr_len) {
-                *addr_len = len;
-            } else {
-                auto t = len;
-                len = *addr_len;
-                *addr_len = t;
-            }
-            memcpy(addr, un.sun_path, len);
-        }
-        return ret;
-    }
+                         size_t* addr_len, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-UDPSocket* new_udp_socket(int fd) {
-    auto sock = NewObj<UDP>(AF_INET, MAX_UDP_MESSAGE_SIZE)->init(fd);
-    return (UDPSocket*)sock;
-}
+UDPSocket* new_udp_socket(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
-UDS_DatagramSocket* new_uds_datagram_socket(int fd) {
-    auto sock = NewObj<UDS>(AF_UNIX, MAX_UDS_MESSAGE_SIZE)->init(fd);
-    return (UDS_DatagramSocket*)sock;
-}
+UDS_DatagramSocket* new_uds_datagram_socket(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace net
 }  // namespace photon

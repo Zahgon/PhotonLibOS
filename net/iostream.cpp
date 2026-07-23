@@ -33,55 +33,24 @@ class streambuf : public std::streambuf {
 
 public:
     explicit streambuf(ISocketStream* sock, bool owner_ship) :
-        _sock(sock), _owner(owner_ship) { }
+        _sock(sock), _owner(owner_ship) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~streambuf() {
-        overflow(_EOF);
-        if (_owner) delete _sock;
-    }
+    ~streambuf() { __builtin_trap() /* STUB: not implemented */; }
 
-    int underflow() override { // read
-        assert(!gptr() || gptr() >= egptr());
-        auto ret = _sock->recv(_ibuf, sizeof(_ibuf));
-        if (ret < 0)
-            LOG_ERRNO_RETURN(0, _EOF, "failed to read socket");
-        if (ret == 0)
-            LOG_ERRNO_RETURN(0, _EOF, "failed to read socket: closed");
+    int underflow() override { __builtin_trap() /* STUB: not implemented */; }
 
-        setg(_ibuf, _ibuf, _ibuf + ret);
-        return TO_INT(*gptr());
-    }
+    int_type overflow(int_type value) override  { __builtin_trap() /* STUB: not implemented */; };
 
-    int_type overflow(int_type value) override  { // write
-        auto count = pptr() - pbase();
-        if (count) {
-            auto ret = _sock->write(_obuf, count);
-            if (ret < 0)
-                LOG_ERRNO_RETURN(0, _EOF, "failed to write to socket ");
-            if (ret < count)
-                LOG_ERROR_RETURN(0, _EOF, "failed to write to closed socket");
-        }
-
-        setp(_obuf, _obuf + sizeof(_obuf));
-        if (!EQ_INT(value, _EOF)) sputc(value);
-        return NOT_EOF(value);
-    };
-
-    int sync() override {
-        auto ret = overflow(_EOF);
-        return EQ_INT(ret, _EOF) ? -1 : 0;
-    }
+    int sync() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class iostream : public streambuf, public std::iostream {
 public:
     iostream(ISocketStream* sock, bool owner_ship) :
-        streambuf(sock, owner_ship), std::iostream(this) { }
+        streambuf(sock, owner_ship), std::iostream(this) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-std::iostream* new_iostream(ISocketStream* sock, bool owner_ship) {
-    return new iostream(sock, owner_ship);
-}
+std::iostream* new_iostream(ISocketStream* sock, bool owner_ship) { __builtin_trap() /* STUB: not implemented */; }
 
 
 }

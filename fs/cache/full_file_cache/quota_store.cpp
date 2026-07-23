@@ -33,65 +33,15 @@ const uint64_t kDiskBlockSize = 512; // stat(2)
 
 QuotaFileStore::QuotaFileStore(photon::fs::ICachePool* cachePool, IFile* localFile,
   uint64_t refillUnit, FileIterator iterator)
- : FileCacheStore(cachePool, localFile, refillUnit, iterator) {
-}
+ : FileCacheStore(cachePool, localFile, refillUnit, iterator) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t QuotaFileStore::do_preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) {
+ssize_t QuotaFileStore::do_preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto dirPool = static_cast<QuotaFilePool*>(cachePool_);
-  dirPool->updateDirLru(iterator_);
-  return FileCacheStore::do_preadv2(iov, iovcnt, offset, flags);
-}
+ssize_t QuotaFileStore::do_pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t QuotaFileStore::do_pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) {
-  auto dirPool = static_cast<QuotaFilePool*>(cachePool_);
-  if (cacheIsFull()) {
-    errno = ENOSPC;
-    return -1;
-  }
+int QuotaFileStore::set_quota(size_t quota) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (dirPool->dirSpaceIsFull(iterator_)) {
-    errno = ENOSPC;
-    return -1;
-  }
-  ssize_t ret;
-  {
-    photon::scoped_rwlock wl(rw_lock_, photon::WLOCK);
-    ret = localFile_->pwritev(iov, iovcnt, offset);
-    if (ret > 0 && !fiemapSupported_) {
-      addFilledRange(offset, ret);
-    }
-  }
-  if (ret < 0 && ENOSPC == errno) {
-    cachePool_->forceRecycle();
-  }
-
-  if (ret > 0) {
-    dirPool->updateDirLru(iterator_);
-    cachePool_->updateLru(iterator_);
-    auto diff = dirPool->updateSpace(iterator_, localFile_);
-    dirPool->updateDirSpace(iterator_, diff);
-  }
-  return ret;
-}
-
-int QuotaFileStore::set_quota(size_t quota) {
-  auto dirPool = static_cast<QuotaFilePool*>(cachePool_);
-  dirPool->updateDirQuota(iterator_, quota);
-  return 0;
-}
-
-int QuotaFileStore::stat(CacheStat* stat) {
-  struct stat st = {};
-  auto ret = localFile_->fstat(&st);
-  if (ret) {
-    LOG_ERRNO_RETURN(0, -1, "stat failed, ret:`,name:`", ret, iterator_->first.data())
-  }
-  stat->used_size = st.st_blocks * kDiskBlockSize / refillUnit_;
-  stat->total_size = st.st_size / refillUnit_;
-  stat->refill_unit = refillUnit_;
-  return 0;
-}
+int QuotaFileStore::stat(CacheStat* stat) { __builtin_trap() /* STUB: not implemented */; }
 
 }
 }

@@ -78,22 +78,10 @@ static IFileSystem* fs = nullptr;
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static void* xmp_init(struct fuse_conn_info *conn, struct fuse_config *cfg)
-{
-    REPORT_PERF(xmp_init, 1)
-    conn->max_readahead = 128*1024*1024;
-    conn->max_background = 128;
-    conn->want &= ~FUSE_CAP_AUTO_INVAL_DATA;  // avoid per-read getattr in kernel 4.19
-    (void) conn;
-    (void) cfg;
-    return NULL;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 #else
 static void* xmp_init(struct fuse_conn_info *conn)
-{
-    REPORT_PERF(xmp_init, 1)
-    (void) conn;
-    return NULL;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 static void xmp_destroy(void *handle)
@@ -106,45 +94,13 @@ static int xmp_getattr(const char *path, struct stat *stbuf, struct fuse_file_in
 #else
 static int xmp_getattr(const char *path, struct stat *stbuf)
 #endif
-{
-    REPORT_PERF(xmp_getattr, 1)
-    LOG_DEBUG(VALUE(path));
-    static uid_t cuid  = geteuid();
-    static uid_t cgid  = getegid();
-    CHECK_FS();
-    errno = 0;
-    int res = fs->lstat(path, stbuf);
-    if(res) return -errno;
-    stbuf->st_blocks = stbuf->st_size / 512 + 1;  // du relies on this
-    stbuf->st_blksize = 4096;
-    // use current user/group when backendfs doesn't support uid/gid
-    if (stbuf->st_uid == 0) stbuf->st_uid = cuid;
-    if (stbuf->st_gid == 0) stbuf->st_gid = cgid;
-    if (stbuf->st_nlink == 0) stbuf->st_nlink = 1;
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_access(const char *path, int mask)
-{
-    REPORT_PERF(xmp_access, 1)
-    LOG_DEBUG(VALUE(path), VALUE(mask));
-    CHECK_FS();
-    int res = fs->access(path, mask);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(mask));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_readlink(const char *path, char *buf, size_t size)
-{
-    LOG_DEBUG(VALUE(path), VALUE(size));
-    CHECK_FS();
-    int res = fs->readlink(path, buf, size - 1);
-    if(res < 0) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(size));
-    buf[res] = '\0';
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 //struct xmp_dirp {
 //    DIR *dp;
@@ -153,30 +109,13 @@ static int xmp_readlink(const char *path, char *buf, size_t size)
 //};
 
 static int xmp_opendir(const char *path, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_opendir, 1)
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    auto dirp = fs->opendir(path);
-    fi->fh = (uint64_t) dirp;
-    if(!dirp) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static inline fs::DIR* get_dirp(struct fuse_file_info *fi)
-{
-    auto dirp = (fs::DIR*)fi->fh;
-    LOG_DEBUG(VALUE(dirp));
-    return dirp;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static inline fs::IFile* get_file(struct fuse_file_info *fi)
-{
-    auto file = (fs::IFile*)fi->fh;
-    LOG_DEBUG(VALUE(file));
-    return file;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
@@ -185,254 +124,83 @@ static int xmp_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
 static int xmp_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
                        off_t offset, struct fuse_file_info *fi)
 #endif
-{
-    REPORT_PERF(xmp_readdir, 1)
-    LOG_DEBUG(VALUE(path), VALUE(offset));
-    CHECK_FS();
-    auto d = get_dirp(fi);
-    if (!d) \
-        LOG_ERROR_RETURN(0, -1, VALUE(path));
-    for (auto& x: FileList(d))
-    {
-        struct stat st;
-        memset(&st, 0, sizeof(st));
-        auto& dirp = x;
-        st.st_ino = dirp.d_ino;
-        st.st_mode = dirp.d_type << 12;
-        LOG_DEBUG("dirp.d_name: `", dirp.d_name);
-#if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
-        if (filler(buf, dirp.d_name, &st, 0, FUSE_FILL_DIR_PLUS))
-#else
-        if (filler(buf, dirp.d_name, &st, 0))
-#endif
-        {
-            LOG_DEBUG("xmp_readdir break");
-            break;
-        }
-    }
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_releasedir(const char *path, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_releasedir, 1)
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    auto d = get_dirp(fi);
-    d->closedir();
-    delete d;
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_fsyncdir(const char *path, int flag, struct fuse_file_info *fi)
-{
-    CHECK_FS();
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_mkdir(const char *path, mode_t mode)
-{
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    int res = fs->mkdir(path, mode);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(mode));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_unlink(const char *path)
-{
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    int res = fs->unlink(path);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_rmdir(const char *path)
-{
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    int res = fs->rmdir(path);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_symlink(const char *from, const char *to)
-{
-    LOG_DEBUG(VALUE(from), VALUE(to));
-    CHECK_FS();
-    int res = fs->symlink(from, to);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(from), VALUE(to));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_rename(const char *from, const char *to, unsigned int flags)
 #else
 static int xmp_rename(const char *from, const char *to)
 #endif
-{
-    LOG_DEBUG(VALUE(from), VALUE(to));
-    CHECK_FS();
-    int res = fs->rename(from, to);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(from), VALUE(to));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_link(const char *from, const char *to)
-{
-    LOG_DEBUG(VALUE(from), VALUE(to));
-    CHECK_FS();
-    int res = fs->link(from, to);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(from), VALUE(to));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_chmod(const char *path, mode_t mode, struct fuse_file_info *fi)
 #else
 static int xmp_chmod(const char *path, mode_t mode)
 #endif
-{
-    LOG_DEBUG(VALUE(path), VALUE(mode));
-    CHECK_FS();
-    int res = fs->chmod(path, mode);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(mode));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_chown(const char *path, uid_t uid, gid_t gid, struct fuse_file_info *fi)
 #else
 static int xmp_chown(const char *path, uid_t uid, gid_t gid)
 #endif
-{
-    LOG_DEBUG(VALUE(path), VALUE(uid), VALUE(gid));
-    CHECK_FS();
-    int res = fs->chown(path, uid, gid);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(uid), VALUE(gid));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_truncate(const char *path, off_t size, struct fuse_file_info *fi)
 #else
 static int xmp_truncate(const char *path, off_t size)
 #endif
-{
-    LOG_DEBUG(VALUE(path), VALUE(size));
-    CHECK_FS();
-    int res = fs->truncate(path, size);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(size));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 0)
 static int xmp_utimens(const char *path, const struct timespec ts[2], struct fuse_file_info *fi)
 #else
 static int xmp_utimens(const char *path, const struct timespec ts[2])
 #endif
-{
-    CHECK_FS();
-//    int res;
-
-    /* don't use utime/utimes since they follow symlinks */
-/*
-    if (fi)
-        res = get_file(fi)->futimens(ts);
-    else
-    {
-        auto fh = fs->open(path, O_WRONLY);
-        res = fh->futimens(ts);
-        fh->close();
-        delete fh;
-    }
-    return (res == 0) ? 0 : -errno;
-*/
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_create(const char *path, mode_t mode, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_create, 1)
-    LOG_DEBUG(VALUE(path), VALUE(fi->flags), VALUE(mode));
-    CHECK_FS();
-    auto fh = fs->open(path, fi->flags, mode);
-    fi->fh = (uint64_t)fh;
-    if(!fh) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(fi->flags), VALUE(mode));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_open(const char *path, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_open, 1)
-    LOG_DEBUG(VALUE(path), VALUE(fi->flags));
-    CHECK_FS();
-    auto fh = fs->open(path, fi->flags);
-    fi->fh = (uint64_t)fh;
-    if(!fh) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(fi->flags));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_read(const char *path, char *buf, size_t size, off_t offset,
                     struct fuse_file_info *fi)
-{
-    // REPORT_PERF(xmp_read, 1)
-    // LOG_DEBUG(VALUE(path), VALUE(offset), VALUE(size));
-    CHECK_FS();
-    int res = get_file(fi)->pread(buf, size, offset);
-    if(res < 0) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(size), VALUE(offset));
-    return res;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if 0
 static int xmp_read_buf(const char *path, struct fuse_bufvec **bufp,
                         size_t size, off_t offset, struct fuse_file_info *fi)
-{
-    DLOG(DEBUG) << "xmp_read_buf ";
-
-    struct fuse_bufvec *src;
-    (void) path;
-
-    src = (struct fuse_bufvec*)malloc(sizeof(struct fuse_bufvec));
-    if (src == NULL)
-        return -ENOMEM;
-
-    *src = FUSE_BUFVEC_INIT(size);
-
-    src->buf[0].flags = (enum fuse_buf_flags)(FUSE_BUF_IS_FD | FUSE_BUF_FD_SEEK);
-    src->buf[0].fd = fi->fh;
-    src->buf[0].pos = offset;
-
-    *bufp = src;
-
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 static int xmp_write(const char *path, const char *buf, size_t size,
                      off_t offset, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_write, 1)
-    LOG_DEBUG(VALUE(path), VALUE(offset), VALUE(size));
-    CHECK_FS();
-    int res = get_file(fi)->pwrite(buf, size, offset);
-    if(res < 0) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(size), VALUE(offset));
-    return res;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 /*
 static int xmp_write_buf(const char *path, struct fuse_bufvec *buf,
                          off_t offset, struct fuse_file_info *fi)
@@ -454,164 +222,63 @@ static int xmp_write_buf(const char *path, struct fuse_bufvec *buf,
 */
 
 static int xmp_statfs(const char *path, struct statvfs *stbuf)
-{
-    REPORT_PERF(xmp_statfs, 1)
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    int res = fs->statvfs(path, stbuf);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_flush(const char *path, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_flush, 1)
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-
-    /* quote from FUSE doc:
-     "BIG NOTE: This is not equivalent to fsync(). It's not a request to sync dirty data.
-
-     Flush is called on each close() of a file descriptor. So if a filesystem wants to
-     return write errors in close() and the file has cached dirty data, this is a good
-     place to write back data and return any errors. Since many applications ignore
-     close() errors this is not always useful."
-
-     But it looks like a fsync() ...
-     */
-
-    int res = get_file(fi)->fsync();
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_release(const char *path, struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_release, 1)
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-    auto file = get_file(fi);
-    int res = file->close();
-    DEFER(delete file);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_fsync(const char *path, int isdatasync,
                      struct fuse_file_info *fi)
-{
-    REPORT_PERF(xmp_fsync, 1)
-    LOG_DEBUG(VALUE(path), VALUE(isdatasync));
-    CHECK_FS();
-    auto fh = get_file(fi);
-    int res = isdatasync ? fh->fdatasync() : fh->fsync();
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(isdatasync));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_fallocate(const char *path, int mode,
                          off_t offset, off_t length, struct fuse_file_info *fi)
-{
-    LOG_DEBUG(VALUE(path), VALUE(mode));
-    auto fh = get_file(fi);
-    int res = fh->fallocate(mode, offset, length);
-    if(res) \
-        LOG_ERROR_RETURN(0, -errno, VALUE(path), VALUE(mode));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 
 static int xmp_setxattr(const char *path, const char *name, const char *value,
                         size_t size, int flags)
-{
-    LOG_DEBUG(VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_getxattr(const char *path, const char *name, char *value,
                         size_t size)
-{
-    LOG_DEBUG(VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_listxattr(const char *path, char *list, size_t size)
-{
-    LOG_DEBUG(VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_removexattr(const char *path, const char *name)
-{
-    LOG_DEBUG(VALUE(path));
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_flock(const char *path, struct fuse_file_info *fi, int op)
-{
-    LOG_DEBUG(VALUE(path));
-/*
-    res = flock(fi->fh, op);
-    if (res == -1)
-        return -errno;
-
-    return 0;
-*/
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION < FUSE_MAKE_VERSION(3, 0)
 static int xmp_getdir(const char* path, fuse_dirh_t dir, fuse_dirfil_t dirf)
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_utime(const char* path, struct utimbuf* tb)
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 static int xmp_mknod(const char* path,  mode_t mode, dev_t dev)
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if 0
 static int xmp_ftruncate(const char *path, off_t size, struct fuse_file_info *fi)
-{
-    CHECK_FS();
-    int res = geti_file(fi)->ftruncate(size);
-    return (res == 0) ? 0 : -errno;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 static int xmp_fgetattr(const char *path, struct stat *buf, struct fuse_file_info *fi)
-{
-    LOG_DEBUG(VALUE(path));
-    CHECK_FS();
-
-    int res = fs->stat(path, buf);
-    return (res == 0) ? 0 : -errno;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 static int xmp_lock(const char *path, struct fuse_file_info *fi, int cmd, struct flock *lock)
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_bmap(const char *path, size_t blocksize, uint64_t *idx)
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 #if FUSE_USE_VERSION < FUSE_MAKE_VERSION(3, 5)
 static int xmp_ioctl(const char *path, int cmd, void *arg,
@@ -620,18 +287,11 @@ static int xmp_ioctl(const char *path, int cmd, void *arg,
 static int xmp_ioctl(const char *path, unsigned int cmd, void *arg,
                       struct fuse_file_info *fi, unsigned int flags, void *data)
 #endif
-{
-    LOG_DEBUG(VALUE(path));
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static int xmp_poll(const char *path, struct fuse_file_info *fi,
                      struct fuse_pollhandle *ph, unsigned *reventsp)
-{
-    LOG_DEBUG(VALUE(path));
-//   __unused(path, fi, ph, reventsp);
-    return -ENOSYS;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static struct fuse_operations xmp_oper = {
     .getattr     = xmp_getattr,

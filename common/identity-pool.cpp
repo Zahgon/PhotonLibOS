@@ -19,78 +19,16 @@ limitations under the License.
 #include "alog.h"
 
 void* IdentityPoolBase::get()
-{
-    SCOPED_LOCK(m_mtx);
-    void* obj = nullptr;
-    assert(m_size <= m_capacity);
-    if (m_size > 0) {
-        obj = m_items[--m_size];
-        if (m_size < min_size_in_interval)
-            min_size_in_interval = m_size;
-    } else {
-        m_mtx.unlock();
-        m_ctor(&obj);
-        m_mtx.lock();
-    }
-    ++m_refcnt;
-    return obj;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 void IdentityPoolBase::put(void* obj)
-{
-    if (!obj) return;
-    {
-        SCOPED_LOCK(m_mtx);
-        if (m_size < m_capacity) {
-            m_items[m_size++] = obj;
-        } else{
-            m_mtx.unlock();
-            m_dtor(obj);
-            m_mtx.lock();
-        }
-        --m_refcnt;
-        m_cvar.notify_all();
-    }
-    assert(m_size <= m_capacity);
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t IdentityPoolBase::do_scale()
-{
-    SCOPED_LOCK(m_mtx);
-    auto des_n = (min_size_in_interval + 1) / 2;
-    assert(des_n <= m_size);
-    while (m_size > 0 && des_n-- > 0) {
-        auto x = --m_size;
-        m_mtx.unlock();
-        m_dtor(m_items[x]);
-        m_mtx.lock();
-    }
-    min_size_in_interval = m_size;
-    return 0;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 IdentityPoolBase::~IdentityPoolBase()
-{
-    if (autoscale)
-        disable_autoscale();
-
-    bool logged = false;
-    {
-        SCOPED_LOCK(m_mtx);
-        while (m_refcnt > 0) {
-            m_cvar.wait(m_mtx, 10 * 1000 * 1000);
-            if (m_refcnt > 0) {
-                LOG_WARN("IdentityPool is still in use! Waiting for destruction.");
-                logged = true;
-            }
-        }
-    }
-    assert(m_size <= m_capacity);
-    while (m_size > 0)
-        m_dtor(m_items[--m_size]);
-    if (logged)
-        LOG_WARN("IdentityPool destructed");
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 struct ScalePoolController;
 static thread_local ScalePoolController* g_scale_pool_controller;
@@ -98,50 +36,18 @@ struct ScalePoolController {
     photon::Timer timer;
     intrusive_list<IdentityPoolBase> entries;
     ScalePoolController(uint64_t interval = 1000ULL * 1000)
-        : timer(interval, {this, &ScalePoolController::scan_pool_scale}) {}
+        : timer(interval, {this, &ScalePoolController::scan_pool_scale}) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~ScalePoolController() { }
+    ~ScalePoolController() { __builtin_trap() /* STUB: not implemented */; }
     photon::mutex mutex;
 
-    uint64_t scan_pool_scale() {
-        photon::scoped_lock lock(mutex);
-        for (auto e : entries) {
-            e->do_scale();
-        }
-        return 0;
-    }
+    uint64_t scan_pool_scale() { __builtin_trap() /* STUB: not implemented */; }
 
-    int register_pool(IdentityPoolBase* entry) {
-        photon::scoped_lock lock(mutex);
-        entries.push_back(entry);
-        return 0;
-    }
+    int register_pool(IdentityPoolBase* entry) { __builtin_trap() /* STUB: not implemented */; }
 
-    int unregister_pool(IdentityPoolBase* entry) {
-        photon::scoped_lock lock(mutex);
-        entries.pop(entry);
-        return 0;
-    }
+    int unregister_pool(IdentityPoolBase* entry) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int IdentityPoolBase::enable_autoscale() {
-    if (autoscale) return -1;
-    if (g_scale_pool_controller == nullptr) {
-        g_scale_pool_controller = new ScalePoolController();
-    }
-    g_scale_pool_controller->register_pool(this);
-    autoscale = true;
-    return 0;
-}
+int IdentityPoolBase::enable_autoscale() { __builtin_trap() /* STUB: not implemented */; }
 
-int IdentityPoolBase::disable_autoscale() {
-    if (!autoscale) return -1;
-    g_scale_pool_controller->unregister_pool(this);
-    autoscale = false;
-    if (g_scale_pool_controller->entries.empty()) {
-        auto ctl = g_scale_pool_controller;
-        g_scale_pool_controller = nullptr;
-        delete ctl;
-    }
-    return 0;
-}
+int IdentityPoolBase::disable_autoscale() { __builtin_trap() /* STUB: not implemented */; }

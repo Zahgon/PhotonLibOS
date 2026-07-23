@@ -39,46 +39,14 @@ namespace fs {
 class OcfTruncateFile : public ForwardFile_Ownership {
 public:
     OcfTruncateFile(IFile *file, size_t file_size)
-        : ForwardFile_Ownership(file, true), m_file_size(file_size) {
-    }
+        : ForwardFile_Ownership(file, true), m_file_size(file_size) { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t pread(void *buf, size_t count, off_t offset) override {
-        if (offset > (off_t)m_file_size || count == 0) {
-            /* Read EOF, or read nothing */
-            return 0;
-        } else if (offset < 0) {
-            errno = ENOSYS;
-            LOG_ERRNO_RETURN(0, -1, "Invalid parameters, offset `", offset);
-        } else if (count + offset > m_file_size) {
-            count = m_file_size - offset;
-        }
-        return m_file->pread(buf, count, offset);
-    }
+    ssize_t pread(void *buf, size_t count, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t preadv(const iovec *iov, int iovcnt, off_t offset) override {
-        IOVector iv(iov, iovcnt);
-        auto result = truncate_iov(iv, offset);
-        if (result <= 0) {
-            return result;
-        }
-        return m_file->preadv(iv.iovec(), iv.iovcnt(), offset);
-    }
+    ssize_t preadv(const iovec *iov, int iovcnt, off_t offset) override { __builtin_trap() /* STUB: not implemented */; }
 
 private:
-    int truncate_iov(IOVector &iv, off_t offset) const {
-        size_t count = iv.sum();
-        if (offset > (off_t)m_file_size || count == 0) {
-            /* Read EOF, or read nothing */
-            return 0;
-        } else if (offset < 0) {
-            errno = ENOSYS;
-            LOG_ERRNO_RETURN(0, -1, "Invalid parameters, offset `", offset);
-        } else if (count + offset > m_file_size) {
-            count = m_file_size - offset;
-            iv.truncate(count);
-        }
-        return 1;
-    }
+    int truncate_iov(IOVector &iv, off_t offset) const { __builtin_trap() /* STUB: not implemented */; }
 
     size_t m_file_size;
 };
@@ -95,21 +63,13 @@ public:
 
     int fadvise(off_t offset, off_t len, int advice) override;
 
-    inline estring get_pathname() {
-        return m_path_name;
-    };
+    inline estring get_pathname() { __builtin_trap() /* STUB: not implemented */; };
 
-    inline void set_pathname(const estring &pathname) {
-        m_path_name = pathname;
-    }
+    inline void set_pathname(const estring &pathname) { __builtin_trap() /* STUB: not implemented */; }
 
-    int fstat(struct stat *buf) override {
-        return m_ctx->src_file->fstat(buf);
-    }
+    int fstat(struct stat *buf) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int vioctl(int request, va_list args) override {
-        return m_ctx->src_file->vioctl(request, args);
-    }
+    int vioctl(int request, va_list args) override { __builtin_trap() /* STUB: not implemented */; }
 
     UNIMPLEMENTED_POINTER(IFileSystem *filesystem() override);
     UNIMPLEMENTED(off_t lseek(off_t offset, int whence) override);
@@ -137,19 +97,13 @@ public:
 
     ssize_t ocf_pread(void *buf, size_t count, off_t offset, OcfSrcFileCtx *ctx);
 
-    inline void pooled_release(OcfCachedFile *file) {
-        m_src_file_pool.release(file->get_pathname());
-    }
+    inline void pooled_release(OcfCachedFile *file) { __builtin_trap() /* STUB: not implemented */; }
 
-    inline IOAlloc *get_io_alloc() const {
-        return m_io_alloc;
-    }
+    inline IOAlloc *get_io_alloc() const { __builtin_trap() /* STUB: not implemented */; }
 
     IFile *open(const char *pathname, int flags, mode_t mode) override;
 
-    IFile *open(const char *pathname, int flags) override {
-        return open(pathname, flags, 0644);
-    }
+    IFile *open(const char *pathname, int flags) override { __builtin_trap() /* STUB: not implemented */; }
 
     UNIMPLEMENTED(int stat(const char *pathname, struct stat *buf) override);
     UNIMPLEMENTED(int lstat(const char *path, struct stat *buf) override);
@@ -189,122 +143,32 @@ private:
     ease_ocf_provider *m_provider = nullptr;           // owned by self
 };
 
-OcfCachedFile::OcfCachedFile(OcfCachedFs *fs, OcfSrcFileCtx *ctx) : m_fs(fs), m_ctx(ctx) {
-}
+OcfCachedFile::OcfCachedFile(OcfCachedFs *fs, OcfSrcFileCtx *ctx) : m_fs(fs), m_ctx(ctx) { __builtin_trap() /* STUB: not implemented */; }
 
-OcfCachedFile::~OcfCachedFile() {
-    m_fs->pooled_release(this);
-}
+OcfCachedFile::~OcfCachedFile() { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t OcfCachedFile::pread(void *buf, size_t count, off_t offset) {
-    auto ret = m_fs->ocf_pread(buf, count, offset, m_ctx);
-    if (ret != (ssize_t)count) {
-        LOG_ERRNO_RETURN(0, ret, "OcfCachedFile pread failed");
-    }
-    return count;
-}
+ssize_t OcfCachedFile::pread(void *buf, size_t count, off_t offset) { __builtin_trap() /* STUB: not implemented */; }
 
-int OcfCachedFile::fadvise(off_t offset, off_t len, int advice) {
-    if (advice == POSIX_FADV_WILLNEED) {
-        void *buf = m_fs->get_io_alloc()->alloc(len);
-        DEFER(m_fs->get_io_alloc()->dealloc(buf));
-        auto ret = pread(buf, len, offset);
-        if (ret < 0) {
-            LOG_ERROR_RETURN(0, -1, "prefetch read failed");
-        }
-        return 0;
-    }
-    LOG_ERRNO_RETURN(ENOSYS, -1, "advice ` is not implemented", advice);
-}
+int OcfCachedFile::fadvise(off_t offset, off_t len, int advice) { __builtin_trap() /* STUB: not implemented */; }
 
 OcfCachedFs::OcfCachedFs(IFileSystem *src_fs, size_t prefetch_unit,
                          OcfNamespace *ocf_ns, IFile *media_file, bool reload_media,
                          IOAlloc *io_alloc)
     : m_src_fs(src_fs), m_prefetch_unit(prefetch_unit), m_ocf_ns(ocf_ns), m_media_file(media_file),
-      m_reload_media(reload_media), m_io_alloc(io_alloc), m_src_file_pool(1 * 1000 * 1000) {
-}
+      m_reload_media(reload_media), m_io_alloc(io_alloc), m_src_file_pool(1 * 1000 * 1000) { __builtin_trap() /* STUB: not implemented */; }
 
-OcfCachedFs::~OcfCachedFs() {
-    m_provider->stop();
-    delete m_provider;
-    delete m_volume_params;
-    delete m_ocf_ns;
-}
+OcfCachedFs::~OcfCachedFs() { __builtin_trap() /* STUB: not implemented */; }
 
-int OcfCachedFs::init() {
-    if (m_prefetch_unit % ease_ocf_provider::SectorSize != 0) {
-        LOG_ERROR_RETURN(0, -1, "OCF: invalid prefetch unit");
-    }
-    g_io_alloc = m_io_alloc;
+int OcfCachedFs::init() { __builtin_trap() /* STUB: not implemented */; }
 
-    struct stat buf {};
-    if (m_media_file->fstat(&buf) != 0) {
-        LOG_ERROR_RETURN(0, -1, "OCF: failed to get media file size");
-    }
-    size_t media_size = buf.st_size;
-    m_volume_params =
-        new ease_ocf_volume_params{m_ocf_ns->block_size(), media_size, m_media_file, false};
-    m_provider = new ease_ocf_provider(m_volume_params, m_prefetch_unit);
+ssize_t OcfCachedFs::ocf_pread(void *buf, size_t count, off_t offset, OcfSrcFileCtx *ctx) { __builtin_trap() /* STUB: not implemented */; }
 
-    return m_provider->start(m_reload_media);
-}
-
-ssize_t OcfCachedFs::ocf_pread(void *buf, size_t count, off_t offset, OcfSrcFileCtx *ctx) {
-    size_t blk_addr = ctx->ns_info.blk_idx * m_volume_params->blk_size;
-    bool prefetch = (m_prefetch_unit != 0);
-    return m_provider->ocf_pread(buf, count, offset, blk_addr, ctx, prefetch);
-}
-
-IFile *OcfCachedFs::open(const char *pathname, int flags, mode_t mode) {
-    estring path_str(pathname);
-    if (path_str.ends_with("/")) {
-        LOG_ERROR_RETURN(0, nullptr, "OCF: cannot open a directory `", path_str.c_str());
-    }
-
-    auto ctor = [&]() -> OcfSrcFileCtx * {
-        // Open src file first
-        auto src_file = m_src_fs->open(path_str.c_str(), flags, mode);
-        if (src_file == nullptr) {
-            LOG_ERRNO_RETURN(0, nullptr, "OCF: failed to open src file of `", path_str);
-        }
-
-        OcfNamespace::NsInfo info{};
-        if (m_ocf_ns->locate_file(path_str, src_file, info) != 0) {
-            LOG_ERROR_RETURN(0, nullptr, "OCF: failed to locate src_file in namespace, path `",
-                             path_str);
-        }
-        return new OcfSrcFileCtx(src_file, info, m_provider, path_str);
-    };
-
-    auto src_file_ctx = m_src_file_pool.acquire(path_str, ctor);
-    if (src_file_ctx == nullptr) {
-        LOG_ERROR_RETURN(0, nullptr, "OCF: failed to open ` from pool", path_str);
-    }
-
-    auto cached_file = new OcfCachedFile(this, src_file_ctx);
-    cached_file->set_pathname(path_str);
-
-    return new OcfTruncateFile(cached_file, src_file_ctx->ns_info.file_size);
-}
+IFile *OcfCachedFs::open(const char *pathname, int flags, mode_t mode) { __builtin_trap() /* STUB: not implemented */; }
 
 
 IFileSystem *new_ocf_cached_fs(IFileSystem *src_fs, IFileSystem *namespace_fs, size_t blk_size,
                                size_t prefetch_unit, IFile *media_file, bool reload_media,
-                               IOAlloc *io_alloc) {
-    auto ocf_ns = new_ocf_namespace_on_fs(blk_size, namespace_fs);
-    if (ocf_ns->init() != 0) {
-        delete ocf_ns;
-        LOG_ERROR_RETURN(0, nullptr, "OCF: init namespace failed");
-    }
-
-    auto fs =
-        new OcfCachedFs(src_fs, prefetch_unit, ocf_ns, media_file, reload_media, io_alloc);
-    if (fs->init() != 0) {
-        delete fs;
-        LOG_ERROR_RETURN(0, nullptr, "OCF: init cache fs failed");
-    }
-    return fs;
-}
+                               IOAlloc *io_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
 } 
 } /* namespace photon::fs */

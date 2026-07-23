@@ -46,71 +46,39 @@ constexpr uint64_t CRC64ECMA_X_INV = 0x92d8af2baf0e1e85;
 // Carry-less multiplication modulo polynomial
 // -----------------------------------------------------------------------------
 template<typename T, T POLY>
-constexpr T clmul_modp(T a, T b) {
-    T result = 0;
-    for (size_t i = 0; i < sizeof(T) * 8; ++i) {
-        T reduce = (result & 1) ? POLY : 0;
-        T add_a = (b & 1) ? a : 0;
-        result = (result >> 1) ^ reduce ^ add_a;
-        b >>= 1;
-    }
-    return result;
-}
+constexpr T clmul_modp(T a, T b) { return {}; }
 
 // -----------------------------------------------------------------------------
 // Power of x modulo polynomial: x^n mod POLY
 // -----------------------------------------------------------------------------
 template<typename T, T POLY>
-constexpr T pow_modp(uint64_t n) {
-    constexpr T X = T(1) << (sizeof(T) * 8 - 2);
-    constexpr T ONE = T(1) << (sizeof(T) * 8 - 1);
-    if (n == 0) return ONE;
-    T result = ONE;
-    T base = X;
-    while (n > 0) {
-        if (n & 1) result = clmul_modp<T, POLY>(result, base);
-        base = clmul_modp<T, POLY>(base, base);
-        n >>= 1;
-    }
-    return result;
-}
+constexpr T pow_modp(uint64_t n) { return {}; }
 
-constexpr uint32_t pow32(uint64_t n) { return pow_modp<uint32_t, CRC32C_POLY>(n); }
-constexpr uint64_t pow64(uint64_t n) { return pow_modp<uint64_t, CRC64ECMA_POLY>(n); }
+constexpr uint32_t pow32(uint64_t n) { return {}; }
+constexpr uint64_t pow64(uint64_t n) { return {}; }
 
 // -----------------------------------------------------------------------------
 // Inverse power: x^(-n) mod POLY
 // -----------------------------------------------------------------------------
 template<typename T, T POLY, T X_INV>
-constexpr T ipow_modp(uint64_t n) {
-    constexpr T ONE = T(1) << (sizeof(T) * 8 - 1);
-    if (n == 0) return ONE;
-    T result = ONE;
-    T base = X_INV;
-    while (n > 0) {
-        if (n & 1) result = clmul_modp<T, POLY>(result, base);
-        base = clmul_modp<T, POLY>(base, base);
-        n >>= 1;
-    }
-    return result;
-}
+constexpr T ipow_modp(uint64_t n) { return {}; }
 
-constexpr uint32_t ipow32(uint64_t n) { return ipow_modp<uint32_t, CRC32C_POLY, CRC32C_X_INV>(n); }
-constexpr uint64_t ipow64(uint64_t n) { return ipow_modp<uint64_t, CRC64ECMA_POLY, CRC64ECMA_X_INV>(n); }
+constexpr uint32_t ipow32(uint64_t n) { return {}; }
+constexpr uint64_t ipow64(uint64_t n) { return {}; }
 
 // -----------------------------------------------------------------------------
 // CRC32C table generation formulas
 // -----------------------------------------------------------------------------
-constexpr uint32_t crc32c_lshift_hw(size_t i) { return pow32((128ULL << i) - 33); }
-constexpr uint32_t crc32c_rshift_hw(size_t i) { return ipow32((1ULL << (i + 3)) + 33); }
-constexpr uint32_t crc32c_lshift_sw(size_t i) { return pow32(1ULL << (i + 3)); }
-constexpr uint32_t crc32c_rshift_sw(size_t i) { return ipow32(1ULL << (i + 3)); }
+constexpr uint32_t crc32c_lshift_hw(size_t i) { return {}; }
+constexpr uint32_t crc32c_rshift_hw(size_t i) { return {}; }
+constexpr uint32_t crc32c_lshift_sw(size_t i) { return {}; }
+constexpr uint32_t crc32c_rshift_sw(size_t i) { return {}; }
 
 // -----------------------------------------------------------------------------
 // CRC64ECMA table generation formulas
 // -----------------------------------------------------------------------------
-constexpr uint64_t crc64_lshift(size_t i) { return pow64((1ULL << (i + 3)) - 1); }
-constexpr uint64_t crc64_rshift(size_t i) { return ipow64((1ULL << (i + 3)) + 1); }
+constexpr uint64_t crc64_lshift(size_t i) { return {}; }
+constexpr uint64_t crc64_rshift(size_t i) { return {}; }
 
 // -----------------------------------------------------------------------------
 // Compile-time array generator using std::index_sequence

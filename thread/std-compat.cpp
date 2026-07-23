@@ -19,61 +19,26 @@ limitations under the License.
 
 #include "std-compat.h"
 
-static inline void throw_system_error(int err_num, const char* msg) {
-    LOG_ERROR(msg, ": ", ERRNO(err_num));
-    throw std::system_error(std::error_code(err_num, std::generic_category()), msg);
-}
+static inline void throw_system_error(int err_num, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 template<typename FMT, typename...Ts>
-static inline void log_error(FMT fmt, Ts&& ...xs) {
-    LOG_ERROR(fmt, std::forward<Ts>(xs)...);
-}
+static inline void log_error(FMT fmt, Ts&& ...xs) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace photon_std {
 
 static photon::WorkPool* g_work_pool = nullptr;
 
-void __throw_system_error(int err_num, const char* msg) {
-    throw_system_error(err_num, msg);
-}
+void __throw_system_error(int err_num, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
-void thread::do_migrate() {
-    if (g_work_pool) {
-        g_work_pool->thread_migrate(m_th);
-    }
-}
+void thread::do_migrate() { __builtin_trap() /* STUB: not implemented */; }
 
-int work_pool_init(int vcpu_num, int event_engine, int io_engine) {
-    if (g_work_pool != nullptr) {
-        log_error("work pool has been initialized");
-        return -1;
-    }
-    if (vcpu_num < 1) {
-        log_error("Invalid vcpu_num");
-        return -1;
-    }
-    g_work_pool = new photon::WorkPool(vcpu_num, event_engine, io_engine, -1);
-    return 0;
-}
+int work_pool_init(int vcpu_num, int event_engine, int io_engine) { __builtin_trap() /* STUB: not implemented */; }
 
-int work_pool_fini() {
-    if (g_work_pool == nullptr) {
-        log_error("work pool is not initialized");
-        return -1;
-    }
-    delete g_work_pool;
-    g_work_pool = nullptr;
-    return 0;
-}
+int work_pool_fini() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace this_thread {
 
-void migrate() {
-    if (unlikely(!g_work_pool)) {
-        throw_system_error(EPERM, "this_thread::migrate: work pool is not initialized");
-    }
-    g_work_pool->thread_migrate();
-}
+void migrate() { __builtin_trap() /* STUB: not implemented */; }
 
 }
 

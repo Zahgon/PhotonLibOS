@@ -46,22 +46,10 @@ namespace fs
     {
         template<typename Obj, typename Func, typename...ARGS>
         R call(Obj* obj, Func func, ARGS...args)
-        {
-            R ret;
-            auto th = CURRENT;
-            auto lambda0 = [=, &ret] ()
-            {
-                ret = (obj->*func)(args...);
-                thread_interrupt(th, EINTR);
-            };
-            do_call(lambda0);
-            return ret;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         template<typename F>
         void do_call(F& f)
-        {   // use another lambda to minimize args passing
-            photon::thread_usleep_defer(-1ULL, [&]{std::thread([&](){ f(); }).detach();});
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<>  // threaded performer, for void functions
@@ -69,15 +57,7 @@ namespace fs
     {
         template<typename Obj, typename Func, typename...ARGS>
         void call(Obj* obj, Func func, ARGS...args)
-        {
-            auto th = CURRENT;
-            auto lambda0 = [=]()
-            {
-                (obj->*func)(args...);
-                thread_interrupt(th, EINTR);
-            };
-            do_call(lambda0);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     // threaded performer       TODO: thread pool
@@ -91,9 +71,7 @@ namespace fs
             typename R = typename std::invoke_result<Func, IF*, ARGS...>::type>
 #endif
         R perform(IF* _if, Func func, ARGS...args)
-        {
-            return th_performer<R>().call(_if, func, args...);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     // Async performer
@@ -101,36 +79,26 @@ namespace fs
     {
     public:
         AsyncPerformer() = default;
-        AsyncPerformer(uint64_t timeout) : _timeout(timeout) { }
+        AsyncPerformer(uint64_t timeout) : _timeout(timeout) { __builtin_trap() /* STUB: not implemented */; }
 
         uint64_t _timeout;
 
         template<typename IF, typename Func, typename...ARGS,
             typename R = typename af_traits<Func>::result_type >
         R perform(IF* _if, Func func, ARGS...args)
-        {
-            using AF = AsyncFuncWrapper<R, IF, ARGS...>;
-            return AF(_if, func, _timeout).call(args...);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
 
         template<typename IF, typename Func, typename...ARGS,
             typename R = typename af_traits<Func>::result_type >
         R perform2(IF* _if, Func func, ARGS...args)
-        {
-            AsyncFuncWrapper_Generic<R> af;
-            auto done = [&](AsyncResult<R>* ar)
-            {
-                return af.put_result(ar->result, ar->error_number), 0;
-            };
-            return af.call([&](){ return (_if->*func)(args..., done, _timeout);});
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     class ExportPerformer
     {
     public:
         ExportPerformer() = default;
-        ExportPerformer(uint64_t timeout) : _timeout(timeout) { }
+        ExportPerformer(uint64_t timeout) : _timeout(timeout) { __builtin_trap() /* STUB: not implemented */; }
 
         uint64_t _timeout;
 
@@ -144,43 +112,24 @@ namespace fs
             int err = 0;
 
             int on_done(AsyncResult<R>* r)
-            {
-                std::lock_guard<std::mutex> lock(_mtx);
-                ret = r->result;
-                err = r->error_number;
-                _got_it = true;
-                _cond.notify_all();
-                return 0;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             Done<R> done()
-            {
-                return {this, &AsyncWaiter<R>::on_done};
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             R wait()
-            {
-                std::unique_lock<std::mutex> lock(_mtx);
-                while(!_got_it)
-                    _cond.wait(lock, [this]{return _got_it;});
-                if (err) errno = err;
-                return (R)ret;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
         };
 
         template<typename IF, typename Func, typename...ARGS,
             typename R = typename af_traits<Func>::result_type >
         R perform(IF* _if, Func func, ARGS...args)
-        {
-            AsyncWaiter<R> w;
-            (_if->*func)(args..., w.done(), _timeout);
-            return w.wait();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     #ifdef __linux__
     class EasyPerformer {
     public:
         EasyPerformer() = default;
-        EasyPerformer(uint64_t timeout) : _timeout(timeout) { }
+        EasyPerformer(uint64_t timeout) : _timeout(timeout) { __builtin_trap() /* STUB: not implemented */; }
 
         uint64_t _timeout;
         template<typename R>
@@ -190,39 +139,19 @@ namespace fs
             std::mutex smtx;
             bool _got_it = false;
             typename AsyncResult<R>::result_type ret;
-            AsyncWaiter() { easy_comutex_init(&_mtx); }
+            AsyncWaiter() { __builtin_trap() /* STUB: not implemented */; }
             int on_done(AsyncResult<R>* r)
-            {
-                std::lock_guard<std::mutex> lock(smtx);
-                ret = r->result;
-                _got_it = true;
-                easy_comutex_cond_signal(&_mtx);
-                return 0;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             Done<R> done()
-            {
-                return {this, &AsyncWaiter<R>::on_done};
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             R wait()
-            {
-                std::lock_guard<std::mutex> lock(smtx);
-                while(!_got_it) {
-                    smtx.unlock();
-                    easy_comutex_cond_timedwait(&_mtx, 100);
-                    smtx.lock();
-                }
-                return (R)ret;
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
         };
 
         template<typename IF, typename Func, typename...ARGS,
             typename R = typename af_traits<Func>::result_type >
         R perform(IF* _if, Func func, ARGS...args)
-        {
-            AsyncWaiter<R> w;
-            (_if->*func)(args..., w.done(), _timeout);
-            return w.wait();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 #endif
 
@@ -231,7 +160,7 @@ namespace fs
     {
     public:
         UIF* _uif;  // Underlay Interface
-        ~Adaptor() { delete _uif; }
+        ~Adaptor() { __builtin_trap() /* STUB: not implemented */; }
     };
 
     #define PERFORM0(func) \
@@ -248,129 +177,69 @@ namespace fs
         Performer _p;
         template<typename...Ts>
         FileAdaptor(UIF* file, IFileSystem* fs, Ts...xs) :
-            Adaptor<UIF>{file}, _fs(fs), _p(xs...) { }
+            Adaptor<UIF>{file}, _fs(fs), _p(xs...) { __builtin_trap() /* STUB: not implemented */; }
         virtual IFileSystem* filesystem() override
-        {
-            return _fs;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual Object* get_underlay_object(int i) override
-        {
-            return _uif;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int close() override
-        {
-            return PERFORM0(close);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t read(void *buf, size_t count) override
-        {
-            return PERFORM(read, buf, count);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t readv(const struct iovec *iov, int iovcnt) override
-        {
-            return PERFORM(readv, iov, iovcnt);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t readv_mutable(struct iovec *iov, int iovcnt) override
-        {
-            return PERFORM(readv_mutable, iov, iovcnt);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t write(const void *buf, size_t count) override
-        {
-            return PERFORM(write, buf, count);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t writev(const struct iovec *iov, int iovcnt) override
-        {
-            return PERFORM(writev, iov, iovcnt);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t writev_mutable(struct iovec *iov, int iovcnt) override
-        {
-            return PERFORM(writev_mutable, iov, iovcnt);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pread(void *buf, size_t count, off_t offset) override
-        {
-            return PERFORM(pread, buf, count, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwrite(const void *buf, size_t count, off_t offset) override
-        {
-            return PERFORM(pwrite, buf, count, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv(const struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return PERFORM(preadv, iov, iovcnt, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv_mutable(struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return PERFORM(preadv_mutable, iov, iovcnt, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            return PERFORM(preadv2, iov, iovcnt, offset, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv2_mutable(struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            return PERFORM(preadv2_mutable, iov, iovcnt, offset, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev(const struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return PERFORM(pwritev, iov, iovcnt, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev_mutable(struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return PERFORM(pwritev_mutable, iov, iovcnt, offset);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            return PERFORM(pwritev2, iov, iovcnt, offset, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev2_mutable(struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            return PERFORM(pwritev2_mutable, iov, iovcnt, offset, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual off_t lseek(off_t offset, int whence) override
-        {
-            return PERFORM(lseek, offset, whence);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fstat(struct stat* buf) override
-        {
-            return PERFORM(fstat, buf);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fsync() override
-        {
-            return PERFORM0(fsync);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fdatasync() override
-        {
-            return PERFORM0(fdatasync);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int sync_file_range(off_t offset, off_t nbytes, unsigned int flags) override
-        {
-            return PERFORM(sync_file_range, offset, nbytes, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fchmod(mode_t mode) override
-        {
-            return PERFORM(fchmod, mode);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fchown(uid_t owner, gid_t group) override
-        {
-            return PERFORM(fchown, owner, group);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int ftruncate(off_t length) override
-        {
-            return PERFORM(ftruncate, length);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fallocate(int mode, off_t offset, off_t len) override
-        {
-            return PERFORM(fallocate, mode, offset, len);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t do_appendv(const struct iovec *iov, int iovcnt,
                                       off_t*  /*IN*/ offset = nullptr,
                                       off_t* /*OUT*/ position = nullptr) override
-        {
-            return PERFORM(do_appendv, iov, iovcnt, offset, position);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int vioctl(int request, va_list args) override
-        {
-            return _uif->vioctl(request, args);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<typename UIF, typename Base>
@@ -380,23 +249,15 @@ namespace fs
         UIF* _uif;
         using Base::_p;
         template<typename...Ts>
-        FileXattrAdaptor(UIF* xattr, Ts...xs) : Base(xs...), _uif(xattr) { }
+        FileXattrAdaptor(UIF* xattr, Ts...xs) : Base(xs...), _uif(xattr) { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t fgetxattr(const char *name, void *value, size_t size) override
-        {
-            return PERFORM(fgetxattr, name, value, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t flistxattr(char *list, size_t size) override
-        {
-            return PERFORM(flistxattr, list, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fsetxattr(const char *name, const void *value, size_t size, int flags) override
-        {
-            return PERFORM(fsetxattr, name, value, size, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int fremovexattr(const char *name) override
-        {
-            return PERFORM(fremovexattr, name);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<typename UIF, typename Performer>
@@ -406,35 +267,21 @@ namespace fs
         using Adaptor<UIF>::_uif;
         Performer _p;
         template<typename...Ts>
-        DIRAdaptor(UIF* dir, Ts...xs) : Adaptor<UIF>{dir}, _p(xs...) { }
+        DIRAdaptor(UIF* dir, Ts...xs) : Adaptor<UIF>{dir}, _p(xs...) { __builtin_trap() /* STUB: not implemented */; }
         virtual Object* get_underlay_object(int i) override
-        {
-            return _uif;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int closedir() override
-        {
-            return PERFORM0(closedir);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual dirent* get() override
-        {
-            return PERFORM0(get);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int next() override
-        {
-            return PERFORM0(next);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual void rewinddir() override
-        {
-            return PERFORM0(rewinddir);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual void seekdir(long long loc) override
-        {
-            return PERFORM(seekdir, loc);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual long long telldir() override
-        {
-            return PERFORM0(telldir);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<typename FS>
@@ -478,142 +325,70 @@ namespace fs
         using Adaptor<UIF>::_uif;
         Performer _p;
         template<typename...Ts>
-        FSAdaptor(UIF* fs, Ts...xs) : Adaptor<UIF>{fs}, _p(xs...) { }
+        FSAdaptor(UIF* fs, Ts...xs) : Adaptor<UIF>{fs}, _p(xs...) { __builtin_trap() /* STUB: not implemented */; }
         virtual Object* get_underlay_object(int i) override
-        {
-            return _uif;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         template<typename T, typename Obj, typename...ARGS>
         T* new_adaptor(Obj* obj, ARGS...args)
-        {
-            return obj ? new T(obj, args..., _p) : nullptr;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         using performer_type = Performer;
         using ufile_type = typename fstraits<UIF>::file_type;
         using udir_type = typename fstraits<UIF>::dir_type;
         virtual IFile* open(const char *pathname, int flags) override
-        {
-            auto open2 = fstraits<UIF>::open2;
-            auto file = _p.perform(_uif, open2, pathname, flags);
-            using A = FileAdaptor<ufile_type, Performer>;
-            return new_adaptor<A>(file, this);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IFile* open(const char *pathname, int flags, mode_t mode) override
-        {
-            auto open3 = fstraits<UIF>::open3;
-            auto file = _p.perform(_uif, open3, pathname, flags, mode);
-            using A = FileAdaptor<ufile_type, Performer>;
-            return new_adaptor<A>(file, this);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IFile* creat(const char *pathname, mode_t mode) override
-        {
-            auto file = PERFORM(creat, pathname, mode);
-            using A = FileAdaptor<ufile_type, Performer>;
-            return new_adaptor<A>(file, this);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int mkdir (const char *pathname, mode_t mode) override
-        {
-            return PERFORM(mkdir, pathname, mode);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int rmdir(const char *pathname) override
-        {
-            return PERFORM(rmdir, pathname);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int symlink (const char *oldname, const char *newname) override
-        {
-            return PERFORM(symlink, oldname, newname);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t readlink(const char *pathname, char *buf, size_t bufsiz) override
-        {
-            return PERFORM(readlink, pathname, buf, bufsiz);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int link(const char *oldname, const char *newname) override
-        {
-            return PERFORM(link, oldname, newname);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int rename (const char *oldname, const char *newname) override
-        {
-            return PERFORM(rename, oldname, newname);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int unlink (const char *pathname) override
-        {
-            return PERFORM(unlink, pathname);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int chmod(const char *pathname, mode_t mode) override
-        {
-            return PERFORM(chmod, pathname, mode);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int chown(const char *pathname, uid_t owner, gid_t group) override
-        {
-            return PERFORM(chown, pathname, owner, group);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int lchown(const char *pathname, uid_t owner, gid_t group) override
-        {
-            return PERFORM(lchown, pathname, owner, group);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual DIR* opendir(const char *pathname) override
-        {
-            auto dir = PERFORM(opendir, pathname);
-            using A = DIRAdaptor<udir_type, Performer>;
-            return new_adaptor<A>(dir);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int stat(const char *path, struct stat *buf) override
-        {
-            return PERFORM(stat, path, buf);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int lstat(const char *path, struct stat *buf) override
-        {
-            return PERFORM(lstat, path, buf);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int access(const char *path, int mode) override
-        {
-            return PERFORM(access, path, mode);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int truncate(const char *path, off_t length) override
-        {
-            return PERFORM(truncate, path, length);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int syncfs() override
-        {
-            return PERFORM0(syncfs);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int statfs(const char *path, struct statfs *buf) override
-        {
-            return PERFORM(statfs, path, buf);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int statvfs(const char *path, struct statvfs *buf) override
-        {
-            return PERFORM(statvfs, path, buf);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int utime(const char *path, const struct utimbuf *file_times) override
-        {
-            return PERFORM(utime, path, file_times);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int utimes(const char *path, const struct timeval times[2]) override
-        {
-            return PERFORM(utimes, path, times);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int lutimes(const char *path, const struct timeval times[2]) override
-        {
-            return PERFORM(lutimes, path, times);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int mknod(const char *path, mode_t mode, dev_t dev) override
-        {
-            return PERFORM(mknod, path, mode, dev);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<typename UIF, typename Performer, typename...Timeout>
     static IFile* _new_file_adaptor(UIF* file, IFileSystem* fs, Timeout...timeout)
-    {
-        if (!file) return nullptr;
-        using XATTR = typename fstraits<UIF>::file_xattr_type;
-        auto xattr = dynamic_cast<XATTR*>(file);
-        using FA  = FileAdaptor<UIF, Performer>;
-        using FXA = FileXattrAdaptor<XATTR, FA>;
-        return xattr ? new FXA(xattr, file, fs, timeout...) :
-                       new FA(file, fs, timeout...) ;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<typename UIF, typename Base>
     class FSXAttrAdaptor : public Base, public IFileSystemXAttr
@@ -627,138 +402,68 @@ namespace fs
         using udir_type = typename fstraits<BUIF>::dir_type;
         using Performer = typename Base::performer_type;
         template<typename...Ts>
-        FSXAttrAdaptor(UIF* fsxattr, Ts...xs) : Base(xs...), _uif(fsxattr) { }
+        FSXAttrAdaptor(UIF* fsxattr, Ts...xs) : Base(xs...), _uif(fsxattr) { __builtin_trap() /* STUB: not implemented */; }
 
         IFile* new_file_xattr_adaptor(ufile_type* file)
-        {
-            return _new_file_adaptor<ufile_type, Performer>(file, this, _p);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IFile* open(const char *pathname, int flags) override
-        {
-            auto open2 = fstraits<BUIF>::open2;
-            auto file = _p.perform(Base::_uif, open2, pathname, flags);
-            return new_file_xattr_adaptor(file);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IFile* open(const char *pathname, int flags, mode_t mode) override
-        {
-            auto open3 = fstraits<BUIF>::open3;
-            auto file = _p.perform(Base::_uif, open3, pathname, flags, mode);
-            return new_file_xattr_adaptor(file);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual IFile* creat(const char *pathname, mode_t mode) override
-        {
-            auto file = _p.perform(Base::_uif, &BUIF::creat, pathname, mode);
-            return new_file_xattr_adaptor(file);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t getxattr(const char *path, const char *name, void *value, size_t size) override
-        {
-            return PERFORM(getxattr, path, name, value, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t lgetxattr(const char *path, const char *name, void *value, size_t size) override
-        {
-            return PERFORM(lgetxattr, path, name, value, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t listxattr(const char *path, char *list, size_t size) override
-        {
-            return PERFORM(listxattr, path, list, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t llistxattr(const char *path, char *list, size_t size) override
-        {
-            return PERFORM(llistxattr, path, list, size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int setxattr(const char *path, const char *name, const void *value, size_t size, int flags) override
-        {
-            return PERFORM(setxattr, path, name, value, size, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int lsetxattr(const char *path, const char *name, const void *value, size_t size, int flags) override
-        {
-            return PERFORM(lsetxattr, path, name, value, size, flags);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int removexattr(const char *path, const char *name) override
-        {
-            return PERFORM(removexattr, path, name);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual int lremovexattr(const char *path, const char *name) override
-        {
-            return PERFORM(lremovexattr, path, name);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     IFile* new_async_file_adaptor(IAsyncFile* afile, uint64_t timeout)
-    {
-        return _new_file_adaptor<IAsyncFile, AsyncPerformer>(afile, nullptr, timeout);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IFile* new_sync_file_adaptor(IFile* file)
-    {
-        return _new_file_adaptor<IFile, ThPerformer>(file, nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<typename UIF, typename Performer, typename...Timeout>
     static IFileSystem* _new_fs_adaptor(UIF* fs, Timeout...timeout)
-    {
-        if (!fs) return nullptr;
-        using XATTR = typename fstraits<UIF>::fs_xattr_type;
-        auto xattr = dynamic_cast<XATTR*>(fs);
-        using FSA  = FSAdaptor<UIF, Performer>;
-        using FSXA = FSXAttrAdaptor<XATTR, FSA>;
-        return xattr ? new FSXA(xattr, fs, timeout...) :
-                       new FSA(fs, timeout...) ;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IFileSystem* new_async_fs_adaptor(IAsyncFileSystem* afs, uint64_t timeout)
-    {
-        return _new_fs_adaptor<IAsyncFileSystem, AsyncPerformer>(afs, timeout);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IFileSystem* new_sync_fs_adaptor(IFileSystem* fs)
-    {
-        return _new_fs_adaptor<IFileSystem, ThPerformer>(fs);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<typename UIF, typename Performer, typename...Timeout>
     static DIR* _new_dir_adaptor(UIF* dir, Timeout...timeout)
-    {
-        using DA = DIRAdaptor<UIF, Performer>;
-        return dir ? new DA(dir, timeout...) : nullptr;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     DIR* new_async_dir_adaptor(AsyncDIR* adir, uint64_t timeout)
-    {
-        return _new_dir_adaptor<AsyncDIR, AsyncPerformer>(adir, timeout);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     DIR* new_sync_dir_adaptor(DIR* dir)
-    {
-        return _new_dir_adaptor<DIR, ThPerformer>(dir);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     IFile* export_as_sync_file(IFile* file)
-    {
-        auto afile = export_as_async_file(file);
-        return _new_file_adaptor<IAsyncFile, ExportPerformer>(afile, nullptr, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IFileSystem* export_as_sync_fs(IFileSystem* fs)
-    {
-        auto afs = export_as_async_fs(fs);
-        return _new_fs_adaptor<IAsyncFileSystem, ExportPerformer>(afs, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     DIR* export_as_sync_dir(DIR* dir)
-    {
-        auto adir = export_as_async_dir(dir);
-        return _new_dir_adaptor<AsyncDIR, ExportPerformer>(adir, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 #ifdef __linux__
     IFile* export_as_easy_sync_file(IFile* file)
-    {
-        auto afile = export_as_async_file(file);
-        return _new_file_adaptor<IAsyncFile, EasyPerformer>(afile, nullptr, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     IFileSystem* export_as_easy_sync_fs(IFileSystem* fs)
-    {
-        auto afs = export_as_async_fs(fs);
-        return _new_fs_adaptor<IAsyncFileSystem, EasyPerformer>(afs, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
     DIR* export_as_easy_sync_dir(DIR* dir)
-    {
-        auto adir = export_as_async_dir(dir);
-        return _new_dir_adaptor<AsyncDIR, EasyPerformer>(adir, -1);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 #endif
 }
 }

@@ -54,37 +54,9 @@ static void fuse_logger(enum fuse_log_level level, const char *fmt, va_list ap)
 }
 */
 int fuser_go(IFileSystem* fs_, int argc, char* argv[])
-{
-    if (!fs_)
-        return 0;
+{ __builtin_trap() /* STUB: not implemented */; }
 
-    // fuse_set_log_func(&fuse_logger);
-
-    umask(0);
-    set_fuse_fs(fs_);
-    return run_fuse(argc, argv, get_fuse_xmp_oper(), NULL);
-}
-
-int fuser_go_exportfs(IFileSystem *fs_, int argc, char *argv[]) {
-    if (!fs_) return 0;
-    if (photon::init(INIT_EVENT_DEFAULT, INIT_IO_DEFAULT | INIT_IO_EXPORTFS))
-        return -1;
-    DEFER(photon::fini());
-
-    auto efs = export_as_sync_fs(fs_);
-
-    // fuse_set_log_func(&fuse_logger);
-
-    umask(0);
-    set_fuse_fs(efs);
-    photon::semaphore exit_sem(0);
-    std::thread([&] {
-        fuse_main(argc, argv, get_fuse_xmp_oper(), NULL);
-        exit_sem.signal(1);
-    }).detach();
-    exit_sem.wait(1);
-    return 0;
-}
+int fuser_go_exportfs(IFileSystem *fs_, int argc, char *argv[]) { __builtin_trap() /* STUB: not implemented */; }
 
 struct user_config {
     int threads;
@@ -92,21 +64,7 @@ struct user_config {
     char *looptype;
 };
 
-uint64_t find_looptype(const char *name) {
-    if (!strncmp(name, "epoll", 5))
-        return FUSE_SESSION_LOOP_EPOLL;
-
-    if (!strncmp(name, "sync", 4))
-        return FUSE_SESSION_LOOP_SYNC;
-
-    if (!strncmp(name, "io_uring_cas", 12))
-        return FUSE_SESSION_LOOP_IOURING_CASCADING;
-
-    if (!strncmp(name, "io_uring", 8))
-        return FUSE_SESSION_LOOP_IOURING;
-
-    return FUSE_SESSION_LOOP_EPOLL;
-}
+uint64_t find_looptype(const char *name) { __builtin_trap() /* STUB: not implemented */; }
 
 #define USER_OPT(t, p, v) { t, offsetof(struct user_config, p), v }
 struct fuse_opt user_opts[] = { USER_OPT("threads=%d",  threads, 0),
@@ -127,178 +85,26 @@ struct fuse_handle {
             int argc, char *argv[],
             const struct ::fuse_operations *ops,
             const struct ::fuse_lowlevel_ops *llops,
-            void *user_data) {
-        struct fuse_args args = FUSE_ARGS_INIT(argc, argv);
-        DEFER(fuse_opt_free_args(&args));
+            void *user_data) { __builtin_trap() /* STUB: not implemented */; }
 
-        struct user_config cfg{ .threads = 4, .force_splice_read = 0, .looptype = NULL};
-        fuse_opt_parse(&args, &cfg, user_opts, NULL);
-        threads = cfg.threads;
-        if (cfg.looptype)
-            looptype = find_looptype(cfg.looptype);
-#if FUSE_USE_VERSION < FUSE_MAKE_VERSION(3, 13)
-        looptype = FUSE_SESSION_LOOP_EPOLL;
-#endif
-        force_splice_read = cfg.force_splice_read;
-        LOG_INFO("session cfg loop type: `", VALUE(cfg.looptype),
-                 " loop type: `", VALUE(looptype),
-                 " splice_read: `", VALUE(cfg.force_splice_read));
-
-#if FUSE_USE_VERSION < FUSE_MAKE_VERSION(3, 0)
-        if (!ops) {
-            LOG_ERROR("Lowlevel interface is currently only supported when libfuse version is above 3.0");
-            return -1;
-        }
-        fuse = fuse_setup(args.argc, args.argv,
-                           ops, sizeof(*ops),
-                           &mountpoint, &multithreaded, user_data);
-        if (!fuse)
-            return -1;
-        se = fuse_get_session(fuse);
-        return 0;
-#else
-        struct fuse_cmdline_opts opts;
-        if (fuse_parse_cmdline(&args, &opts) != 0)
-            return -1;
-
-        mountpoint = opts.mountpoint;
-        multithreaded = !opts.singlethread;
-        if (opts.show_version) {
-            fuse_lowlevel_version();
-            return -1;
-        }
-
-        if (opts.show_help) {
-            if(args.argv[0][0] != '\0')
-                printf("usage: %s [options] <mountpoint>\n\n",
-                       args.argv[0]);
-            printf("FUSE options:\n");
-            fuse_cmdline_help();
-            fuse_lib_help(&args);
-            fuse_lowlevel_help();
-            return -1;
-        }
-
-        if (!opts.show_help &&
-            !opts.mountpoint) {
-            fprintf(stderr, "error: no mountpoint specified\n");
-            return -1;
-        }
-
-        if (ops) {
-            fuse = fuse_new(&args, ops, sizeof(*ops), user_data);
-            if (!fuse)
-                return -1;
-            se = fuse_get_session(fuse);
-        } else {
-            se = fuse_session_new(&args, llops, sizeof(*llops), user_data);
-        }
-
-        if (fuse_session_mount(se, mountpoint) != 0) {
-            return -1;
-        }
-
-        if (fuse_daemonize(opts.foreground) != 0) {
-            return -1;
-        }
-
-        if (fuse_set_signal_handlers(se) != 0) {
-            return -1;
-        }
-        return 0;
-#endif
-    }
-
-    ~fuse_handle() {
-        if (!se)
-            return;
-
-        fuse_remove_signal_handlers(se);
-#if FUSE_USE_VERSION < FUSE_MAKE_VERSION(3, 0)
-        fuse_unmount(mountpoint, fuse_session_next_chan(se, NULL));
-#else
-        fuse_session_unmount(se);
-#endif
-        if (fuse)
-            fuse_destroy(fuse);
-        else
-            fuse_session_destroy(se);
-
-        if (mountpoint)
-            free(mountpoint);
-
-        se = NULL;
-        fuse = NULL;
-        mountpoint = NULL;
-
-        return;
-    }
+    ~fuse_handle() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 static int fuse_session_loop_mpt(struct fuse_session *se,
-                                 const struct fuse_handle &fh) {
-    loop_args args;
-    args.looptype = fh.looptype;
-    args.force_splice_read = fh.force_splice_read;
-    auto loop = new_session_loop(se, args);
-    loop->run();
-    delete loop;
-    return 0;
-}
+                                 const struct fuse_handle &fh) { __builtin_trap() /* STUB: not implemented */; }
 
 static int _run_fuse(int argc, char *argv[],
                      const struct ::fuse_operations *op,
                      const struct ::fuse_lowlevel_ops *llops,
-                     void *user_data) {
-    struct fuse_handle fh;
-    int ret = fh.setup(argc, argv, op, llops, user_data);
-    if (ret < 0)
-        return ret;
-
-    struct fuse_session *se = fh.se;
-#if FUSE_USE_VERSION >= FUSE_MAKE_VERSION(3, 13)
-    if (fh.looptype == FUSE_SESSION_LOOP_SYNC) {
-        set_sync_custom_io(se);
-    } else if (fh.looptype == FUSE_SESSION_LOOP_IOURING_CASCADING) {
-        set_iouring_custom_io(se);
-    }
-#endif
-
-    if (fh.multithreaded) {
-        if (fh.threads < 1) fh.threads = 1;
-        if (fh.threads > 64) fh.threads = 64;
-
-        std::vector<std::thread> ths;
-        for (int i = 0; i < fh.threads; ++i) {
-          ths.emplace_back(std::thread([&]() {
-              init(INIT_EVENT_EPOLL, INIT_IO_LIBAIO);
-              DEFER(fini());
-              if (fuse_session_loop_mpt(se, fh) != 0) ret = -1;
-          }));
-        }
-        for (auto& th : ths) th.join();
-        fuse_session_reset(se);
-    } else {
-        ret = fuse_session_loop_mpt(se, fh);
-        fuse_session_reset(se);
-    }
-
-    if (ret == -1) return 1;
-
-    return 0;
-}
+                     void *user_data) { __builtin_trap() /* STUB: not implemented */; }
 
 int run_fuse(int argc, char *argv[],
              const struct ::fuse_operations *ops,
-             void *user_data) {
-    return _run_fuse(argc, argv, ops, NULL, user_data);
-}
+             void *user_data) { __builtin_trap() /* STUB: not implemented */; }
 
 int run_fuse_ll(int argc, char *argv[],
                 const struct ::fuse_lowlevel_ops *llops,
-                void *user_data) {
-    return _run_fuse(argc, argv, NULL, llops, user_data);
-}
+                void *user_data) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace fs
 }  // namespace photon

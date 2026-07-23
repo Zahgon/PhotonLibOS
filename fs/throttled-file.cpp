@@ -37,81 +37,24 @@ namespace fs
             uint32_t amount;
         };
         StatisticsQueue(uint32_t rate, uint32_t capacity) : m_events(capacity), m_rate(rate)
-        {
-            m_limit = (uint64_t)m_rate * m_time_window;
-            m_timestamp_base = (photon::now / 1024ULL) & ~((1ULL<<29)-1);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         const Sample& back() const
-        {
-            return m_events.back();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
 
         uint64_t try_pop()
-        {
-            auto now = photon::now / 1024ULL;
-            _update_timestamp_base(now);
-            if (rate()) {
-                auto w0 = now - m_time_window * 1024ULL;
-                uint64_t head_working_time = m_events.front().amount / rate() * 1024ULL;
-                while (!m_events.empty() && _get_time(m_events.front().time_stamp) < w0 &&
-                    _get_time(m_events.front().time_stamp) + head_working_time <= now)
-                {
-                    m_sum -= m_events.front().amount;
-                    m_events.pop_front();
-                }
-            }
-            return now;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         void push_back(uint32_t amount)
-        {
-            auto now = photon::now / 1024ULL;
-            if (rate()) {
-                while (sum() >= limit()) {
-                    uint64_t next_check = _get_time(m_events.front().time_stamp) + m_time_window * 1024ULL;
-                    if (next_check > now)
-                        wait_for_pop((next_check - now) * 1024ULL);
-                    photon::thread_yield();
-                    now = try_pop();
-                }
-                now = try_pop();
-                if (m_events.empty() || _get_time(m_events.front().time_stamp) != now) {
-                    while(m_events.full()) {
-                        photon::thread_yield();
-                        try_pop();
-                    }
-                    m_events.push_back(Sample{_get_stamp(now), amount});
-                } else {
-                    m_events.front().amount += amount;
-                }
-                m_sum += amount;
-            }
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         uint64_t sum()
-        {
-            return m_sum;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         uint64_t limit()
-        {
-            return m_limit;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         uint32_t rate()
-        {
-            return m_rate;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         uint64_t min_duration() // in us
-        {
-            if (rate())
-                return sum() <= limit() ? 0 :   // use 1024 for 1000, for optimization
-                    (sum() - limit()) * 1024 * 1024 / rate();
-            else
-                return 0;
-        }
-        void wait_for_push(uint64_t timeout = -1) {
-            m_events.wait_for_push(timeout);
-        }
-        void wait_for_pop(uint64_t timeout = -1) {
-            m_events.wait_for_pop(timeout);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
+        void wait_for_push(uint64_t timeout = -1) { __builtin_trap() /* STUB: not implemented */; }
+        void wait_for_pop(uint64_t timeout = -1) { __builtin_trap() /* STUB: not implemented */; }
 
         RingQueue<Sample> m_events;
         uint32_t m_time_window = 1, m_rate;
@@ -120,25 +63,13 @@ namespace fs
 
     protected:
         inline __attribute__((always_inline))
-        void _update_timestamp_base(uint64_t now) {
-            if (now > m_timestamp_base + ((1ULL<<30) - 1)) {
-                uint64_t new_base = now & ~((1ULL<<29) - 1);
-                for (size_t i = 0; i< m_events.size(); i++) {
-                    m_events[i].time_stamp = m_events[i].time_stamp + m_timestamp_base - new_base;
-                }
-                m_timestamp_base = new_base;
-            }
-        }
+        void _update_timestamp_base(uint64_t now) { __builtin_trap() /* STUB: not implemented */; }
 
         inline __attribute__((always_inline))
-        uint64_t _get_time(uint32_t timestamp) {
-            return m_timestamp_base + timestamp;
-        }
+        uint64_t _get_time(uint32_t timestamp) { __builtin_trap() /* STUB: not implemented */; }
 
         inline __attribute__((always_inline))
-        uint32_t _get_stamp(uint64_t timems) {
-            return timems - m_timestamp_base;
-        }
+        uint32_t _get_stamp(uint64_t timems) { __builtin_trap() /* STUB: not implemented */; }
     };
 
     struct scoped_queue
@@ -148,16 +79,9 @@ namespace fs
         uint64_t _ts_end;
         scoped_queue(StatisticsQueue& q, uint64_t count) :
             _q(q), _amount((uint32_t)(count))
-        {
-            _q.push_back(_amount);
-            _ts_end = photon::now + q.min_duration();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         ~scoped_queue()
-        {
-            if (photon::now < _ts_end)
-                photon::thread_usleep(_ts_end - photon::now);
-            _q.try_pop();
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     struct scoped_semaphore
@@ -166,13 +90,9 @@ namespace fs
         photon::semaphore& m_sem;
         scoped_semaphore(photon::semaphore& sem, uint64_t count) :
             m_count(count), m_sem(sem)
-        {
-            m_sem.wait(m_count);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         ~scoped_semaphore()
-        {
-            m_sem.signal(m_count);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     // 在iovector_view中分离出前`block_size`字节的部分区域
@@ -184,87 +104,20 @@ namespace fs
         uint64_t remaining, count, block_size;
         split_iovector_view(const iovec* iov, int iovcnt, uint64_t block_size_) :
             iovector_view((iovec*)iov, iovcnt)
-        {
-            end = (iovec*)iov + iovcnt;
-            block_size = block_size_;
-            count = sum();
-            init(block_size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         void init(uint64_t block_size)
-        {
-            f0 = front();
-            do_shrink(block_size);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         void do_shrink(uint64_t block_size)
-        {
-            remaining = shrink_less_than(block_size);
-            b0 = back();
-            back().iov_len -= remaining;
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         void next()
-        {
-            if (iovcnt > 1)
-            {
-                front() = f0;
-            }
-            if (remaining == 0)
-            {
-                back() = b0;
-                iov += iovcnt;
-                iovcnt = (int)(end - iov);
-                init(block_size);
-                return;
-            }
-
-            iov = &back();
-            (char*&)iov->iov_base += iov->iov_len;
-            if (remaining < block_size)
-            {
-                iov->iov_len = remaining;
-                iovcnt = (int)(end - iov);
-                f0 = b0;
-                do_shrink(block_size);
-            }
-            else // if (remaining >= block_size)
-            {
-                iov->iov_len = block_size;
-                iovcnt = 1;
-                remaining -= block_size;
-            }
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template<typename Func, typename Adv>
     static inline __attribute__((always_inline))
     ssize_t split_io(ALogStringL name, size_t count, size_t block_size,
                      const Func& func, const Adv& adv)
-    {
-        if (block_size == 0 || count <= block_size)
-            return func(count);
-
-        ssize_t cnt = 0;
-        while(count > 0)
-        {
-            auto len = count;
-            if (len > block_size)
-                len = block_size;
-            ssize_t ret = func(len);
-            assert(ret <= (ssize_t)block_size);
-            if (ret < (ssize_t)len)
-            {
-                if (ret >= 0) {
-                    ret += cnt;
-                    LOG_ERRNO_RETURN(0, ret, "failed to m_file->`(), EoF?", name);
-                } else {
-                    LOG_ERRNO_RETURN(0, -1, "failed to m_file->`()", name);
-                }
-            }
-            adv((size_t)ret);
-            count -= ret;
-            cnt += ret;
-        }
-        return cnt;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     struct Throttle
     {
@@ -275,8 +128,7 @@ namespace fs
             num_io(limits.concurent_ops ? limits.concurent_ops : UINT32_MAX), // 0 for no limit, uint32_max to avoid overflow
             iops(limits.IOPS, window * 1024U),
             throughput(limits.throughput, window * 1024U)
-        {
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     struct ThrottleBundle{
@@ -287,7 +139,7 @@ namespace fs
             t_read(limits.R, limits.time_window),
             t_write(limits.W, limits.time_window),
             r_block_size(limits.R.block_size),
-            w_block_size(limits.W.block_size) {}
+            w_block_size(limits.W.block_size) { __builtin_trap() /* STUB: not implemented */; }
     };
 
     class ThrottledFile : public ForwardFile_Ownership
@@ -307,12 +159,10 @@ namespace fs
                 q12(t2.iops, 1),
                 q21(t1.throughput, count),
                 q22(t2.throughput, count)
-            {
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
             scoped_throttle(Throttle& t1, Throttle& t2, const iovec* iov, int iovcnt) :
                 scoped_throttle(t1, t2, iovector_view((iovec*)iov, iovcnt).sum())
-            {
-            }
+            { __builtin_trap() /* STUB: not implemented */; }
         };
 
         ThrottleBundle *throttles;
@@ -321,126 +171,42 @@ namespace fs
         ThrottledFile(IFile *file, ThrottleBundle *throttle_bundle,
                       bool file_ownership = false, bool throttles_ownership = false)
             : ForwardFile_Ownership(file, file_ownership), throttles(throttle_bundle),
-              throttles_ownership(throttles_ownership) {}
+              throttles_ownership(throttles_ownership) { __builtin_trap() /* STUB: not implemented */; }
 
-        ~ThrottledFile() {
-            if (throttles_ownership)
-                delete throttles;
-        }
+        ~ThrottledFile() { __builtin_trap() /* STUB: not implemented */; }
 
         virtual ssize_t pread(void *buf, size_t count, off_t offset) override
-        {
-            scoped_throttle t(throttles->t_all, throttles->t_read, count);
-            return split_io(__func__, count, throttles->r_block_size,
-                [&](size_t len) { return m_file->pread(buf, len, offset); },
-                [&](size_t len) { offset += len; (char*&)buf += len; });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv(const struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return preadv2(iov, iovcnt, offset, 0);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv_mutable(struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return preadv2_mutable(iov, iovcnt, offset, 0);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            SmartCloneIOV<32> ciov(iov, iovcnt);
-            split_iovector_view v(ciov.ptr, iovcnt, throttles->r_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_read, v.count);
-            return split_io(__func__, v.count, throttles->r_block_size,
-                [&](size_t len) { return m_file->preadv2(v.iov, v.iovcnt, offset, flags);},
-                [&](size_t len) { offset += len; v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t preadv2_mutable(struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            split_iovector_view v((iovec*)iov, iovcnt, throttles->r_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_read, v.count);
-            return split_io(__func__, v.count, throttles->r_block_size,
-                [&](size_t len) { return m_file->preadv2(v.iov, v.iovcnt, offset, flags);},
-                [&](size_t len) { offset += len; v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t read(void *buf, size_t count) override
-        {
-            scoped_throttle t(throttles->t_all, throttles->t_read, count);
-            return split_io(__func__, count, throttles->r_block_size,
-                [&](size_t len) { return m_file->read(buf, len);},
-                [&](size_t len) { (char*&)buf += len; });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t readv(const struct iovec *iov, int iovcnt) override
-        {
-            SmartCloneIOV<32> ciov(iov, iovcnt);
-            split_iovector_view v(ciov.ptr, iovcnt, throttles->r_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_read, v.count);
-            return split_io(__func__, v.count, throttles->r_block_size,
-                [&](size_t len) { return m_file->readv(v.iov, v.iovcnt);},
-                [&](size_t len) { v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t readv_mutable(struct iovec *iov, int iovcnt) override
-        {
-            split_iovector_view v((iovec*)iov, iovcnt, throttles->r_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_read, v.count);
-            return split_io(__func__, v.count, throttles->r_block_size,
-                [&](size_t len) { return m_file->readv((iovec*)v.iov, v.iovcnt);},
-                [&](size_t len) { v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwrite(const void *buf, size_t count, off_t offset) override
-        {
-            scoped_throttle t(throttles->t_all, throttles->t_write, count);
-            return split_io(__func__, count, throttles->w_block_size,
-                [&](size_t len) { return m_file->pwrite(buf, len, offset); },
-                [&](size_t len) { offset += len; (char*&)buf += len; });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev(const struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return pwritev2(iov, iovcnt, offset, 0);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev_mutable(struct iovec *iov, int iovcnt, off_t offset) override
-        {
-            return pwritev2_mutable(iov, iovcnt, offset, 0);
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev2(const struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            SmartCloneIOV<32> ciov(iov, iovcnt);
-            split_iovector_view v(ciov.ptr, iovcnt, throttles->w_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_write, v.count);
-            return split_io(__func__, v.count, throttles->w_block_size,
-                [&](size_t len) { return m_file->pwritev2(v.iov, v.iovcnt, offset, flags);},
-                [&](size_t len) { offset += len; v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t pwritev2_mutable(struct iovec *iov, int iovcnt, off_t offset, int flags) override
-        {
-            split_iovector_view v((iovec*)iov, iovcnt, throttles->w_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_write, v.count);
-            return split_io(__func__, v.count, throttles->w_block_size,
-                [&](size_t len) { return m_file->pwritev2(v.iov, v.iovcnt, offset, flags);},
-                [&](size_t len) { offset += len; v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t write(const void *buf, size_t count) override
-        {
-            scoped_throttle t(throttles->t_all, throttles->t_write, count);
-            return split_io(__func__, count, throttles->w_block_size,
-                [&](size_t len) { return m_file->write(buf, len); },
-                [&](size_t len) { (char*&)buf += len; });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t writev(const struct iovec *iov, int iovcnt) override
-        {
-            SmartCloneIOV<32> ciov(iov, iovcnt);
-            split_iovector_view v(ciov.ptr, iovcnt, throttles->w_block_size);
-
-            scoped_throttle t(throttles->t_all, throttles->t_write, v.count);
-            return split_io(__func__, v.count, throttles->w_block_size,
-                [&](size_t len) { return m_file->writev(v.iov, v.iovcnt);},
-                [&](size_t len) { v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
         virtual ssize_t writev_mutable(struct iovec *iov, int iovcnt) override
-        {
-            split_iovector_view v((iovec*)iov, iovcnt, throttles->w_block_size);
-            scoped_throttle t(throttles->t_all, throttles->t_write, v.count);
-            return split_io(__func__, v.count, throttles->w_block_size,
-                [&](size_t len) { return m_file->writev(v.iov, v.iovcnt);},
-                [&](size_t len) { v.next(); });
-        }
+        { __builtin_trap() /* STUB: not implemented */; }
     };
 
     class ThrottledFs : public ForwardFS_Ownership {
@@ -448,37 +214,17 @@ namespace fs
         ThrottleBundle throttles;
         ThrottledFs(IFileSystem *fs, const ThrottleLimits &limits,
                     bool ownership = false)
-            : ForwardFS_Ownership(fs, ownership), throttles(limits) {}
+            : ForwardFS_Ownership(fs, ownership), throttles(limits) { __builtin_trap() /* STUB: not implemented */; }
 
-        ~ThrottledFs(){
-        }
-        virtual IFile *open(const char *pathname, int flags) override {
-            auto file = m_fs->open(pathname, flags);
-            if(file == nullptr) return nullptr;
-            return new ThrottledFile(file, &throttles, true);
-        }
-        virtual IFile *open(const char *pathname, int flags, mode_t mode) override {
-            auto file = m_fs->open(pathname, flags, mode);
-            if(file == nullptr) return nullptr;
-            return new ThrottledFile(file, &throttles, true);
-        }
-        virtual IFile *creat(const char *pathname, mode_t mode) override {
-            auto file = m_fs->creat(pathname, mode);
-            if(file == nullptr) return nullptr;
-            return new ThrottledFile(file, &throttles, true);
-        }
+        ~ThrottledFs(){ __builtin_trap() /* STUB: not implemented */; }
+        virtual IFile *open(const char *pathname, int flags) override { __builtin_trap() /* STUB: not implemented */; }
+        virtual IFile *open(const char *pathname, int flags, mode_t mode) override { __builtin_trap() /* STUB: not implemented */; }
+        virtual IFile *creat(const char *pathname, mode_t mode) override { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    IFile *new_throttled_file(IFile *file, const ThrottleLimits &limits, bool ownership) {
-        if (file == nullptr)
-            LOG_ERROR_RETURN(EINVAL, nullptr, "cannot open file");
-        auto bundle = new ThrottleBundle(limits);
-        return new ThrottledFile(file, bundle, ownership, true);
-    }
+    IFile *new_throttled_file(IFile *file, const ThrottleLimits &limits, bool ownership) { __builtin_trap() /* STUB: not implemented */; }
 
     IFileSystem *new_throttled_fs(IFileSystem *fs, const ThrottleLimits &limits,
-                                  bool ownership) {
-        return new ThrottledFs(fs, limits, ownership);
-    }
+                                  bool ownership) { __builtin_trap() /* STUB: not implemented */; }
 }
 }

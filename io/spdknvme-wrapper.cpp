@@ -15,45 +15,13 @@ struct nvme_qpair {
     struct spdk_nvme_qpair* qpair = nullptr;
     photon::join_handle* jh = nullptr;
 
-    nvme_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_io_qpair_opts* opts, size_t opts_size) {
-        assert(ctrlr != nullptr);
-        LOG_DEBUG("nvme qpair get into constructor");
-        qpair = spdk_nvme_ctrlr_alloc_io_qpair(ctrlr, opts, opts_size);
-        LOG_DEBUG("after spdk alloc io qpair");
-        jh = thread_enable_join(thread_create11([this]{
-            while (!is_complete) {
-                spdk_nvme_qpair_process_completions(qpair, 0);
-                thread_yield();
-            }
-        }));
-        LOG_DEBUG("nvme qpair get out constructor");
-    }
+    nvme_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_io_qpair_opts* opts, size_t opts_size) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~nvme_qpair() {
-        LOG_DEBUG("nvme qpair get into destructor");
-        is_complete = true;
-        LOG_DEBUG("before join");
-        thread_join(jh);
-        LOG_DEBUG("after join");
-        spdk_nvme_ctrlr_free_io_qpair(qpair);
-        LOG_DEBUG("nvme qpair get out destructor");
-    }
+    ~nvme_qpair() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using qpm = ObjectCache<struct spdk_nvme_ctrlr*, struct nvme_qpair*>;
-static qpm* get_qpair_manager() {
-    thread_local qpm* qpair_manager = nullptr;
-    if (qpair_manager == nullptr) {
-        qpair_manager = new qpm(3000000);
-        auto destroy_qpair_manager = []{
-            if (qpair_manager) {
-                delete qpair_manager;
-            }
-        };
-        photon::fini_hook(destroy_qpair_manager);
-    }
-    return qpair_manager;
-}
+static qpm* get_qpair_manager() { __builtin_trap() /* STUB: not implemented */; }
 
 
 struct CBContextBase{
@@ -68,147 +36,41 @@ struct CBContextBase{
     static void reset_sgl_fn(void *cb_ctx, uint32_t offset);
     static int next_sge_fn(void *cb_ctx, void **address, uint32_t *length);
 };
-void CBContextBase::cb_fn(void *cb_ctx, const struct spdk_nvme_cpl *cpl) {
-    auto ctx = static_cast<CBContextBase*>(cb_ctx);
-    if (spdk_nvme_cpl_is_error(cpl)) {
-        LOG_ERROR("error: `", spdk_nvme_cpl_get_status_string(&cpl->status));
-        ctx->rc = -1;
-    }
-    ctx->awaiter.resume();
-}
+void CBContextBase::cb_fn(void *cb_ctx, const struct spdk_nvme_cpl *cpl) { __builtin_trap() /* STUB: not implemented */; }
 
-void CBContextBase::reset_sgl_fn(void *cb_ctx, uint32_t offset) {
-    LOG_DEBUG("get into reset_sgl_fn ", VALUE(offset));
-    auto ctx = static_cast<CBContextBase*>(cb_ctx);
-    LOG_DEBUG("reset_sgl_fn ", VALUE(ctx->iovcnt));
-    ctx->iovec.assign(ctx->iov, ctx->iovcnt);
-    ctx->iovec.extract_front(offset);
-}
+void CBContextBase::reset_sgl_fn(void *cb_ctx, uint32_t offset) { __builtin_trap() /* STUB: not implemented */; }
 
-int CBContextBase::next_sge_fn(void *cb_ctx, void **address, uint32_t *length) {
-    auto ctx = static_cast<CBContextBase*>(cb_ctx);
-    if (ctx->iovec.empty()) {
-        LOG_ERROR_RETURN(0, -1, "ctx->iov_view is empty");
-    }
-    *address = ctx->iovec.front().iov_base;
-    *length = ctx->iovec.front().iov_len;
-    LOG_DEBUG("get into next_sge_fn", VALUE(*length));
-    ctx->iovec.pop_front();
-    return 0;
-}
+int CBContextBase::next_sge_fn(void *cb_ctx, void **address, uint32_t *length) { __builtin_trap() /* STUB: not implemented */; }
 
-int nvme_env_init() {
-    struct spdk_env_opts opts;
-    spdk_env_opts_init(&opts);
-    opts.name = "photon_spdk_nvme_pcie";
+int nvme_env_init() { __builtin_trap() /* STUB: not implemented */; }
 
-    int rc = 0;
-    if ((rc = spdk_env_init(&opts)) < 0) {
-        LOG_ERROR_RETURN(0, rc, "spdk_env_init failed");
-    }
-    return rc;
-}
+void nvme_env_fini() { __builtin_trap() /* STUB: not implemented */; }
 
-void nvme_env_fini() {
-    LOG_DEBUG("get into nvme_env_fini");
-    spdk_env_fini();
-    LOG_DEBUG("get out nvme_env_fini");
-}
+struct spdk_nvme_ctrlr* nvme_probe_attach(const char* trid_str) { __builtin_trap() /* STUB: not implemented */; }
 
-struct spdk_nvme_ctrlr* nvme_probe_attach(const char* trid_str) {
-    auto probe_cb = [](void *cb_ctx, const struct spdk_nvme_transport_id *trid, struct spdk_nvme_ctrlr_opts *opts) -> bool {
-        LOG_INFO("probe_cb: do attach in default ", VALUE(trid->traddr));
-        return true;
-    };
+int nvme_detach(struct spdk_nvme_ctrlr* ctrlr) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto attach_cb = [](void *cb_ctx, const struct spdk_nvme_transport_id *trid, struct spdk_nvme_ctrlr *ctrlr, const struct spdk_nvme_ctrlr_opts *opts) {
-        LOG_INFO("attach_cb: attach ", VALUE(trid->traddr));
-        auto ret_ctrlr = (struct spdk_nvme_ctrlr**)cb_ctx;
-        *ret_ctrlr = ctrlr;
-    };
+struct spdk_nvme_ns* nvme_get_namespace(struct spdk_nvme_ctrlr* ctrlr, uint32_t nsid) { __builtin_trap() /* STUB: not implemented */; }
 
-    struct spdk_nvme_transport_id trid;
-    spdk_nvme_transport_id_parse(&trid, trid_str);
+struct spdk_nvme_qpair* nvme_ctrlr_alloc_io_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_io_qpair_opts* opts, size_t opts_size) { __builtin_trap() /* STUB: not implemented */; }
 
-    struct spdk_nvme_ctrlr *ctrlr = nullptr;
-    spdk_nvme_probe(&trid, &ctrlr, probe_cb, attach_cb, nullptr);
-    return ctrlr;
-}
-
-int nvme_detach(struct spdk_nvme_ctrlr* ctrlr) {
-    LOG_DEBUG("get into nvme_detach");
-    spdk_nvme_detach(ctrlr);
-    LOG_DEBUG("get out nvme_detach");
-    return 0;
-}
-
-struct spdk_nvme_ns* nvme_get_namespace(struct spdk_nvme_ctrlr* ctrlr, uint32_t nsid) {
-    return spdk_nvme_ctrlr_get_ns(ctrlr, nsid);
-}
-
-struct spdk_nvme_qpair* nvme_ctrlr_alloc_io_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_io_qpair_opts* opts, size_t opts_size) {
-    LOG_DEBUG("before acquired qpair");
-    auto m_qpair = get_qpair_manager()->acquire(ctrlr, [&]() -> struct nvme_qpair* {
-        LOG_DEBUG("before new struct nvme_qpair");
-        return new nvme_qpair(ctrlr, opts, opts_size);
-    });
-    LOG_DEBUG("after acquired qpair");
-    if (m_qpair != nullptr) {
-        return m_qpair->qpair;
-    }
-    else {
-        LOG_ERROR_RETURN(0, nullptr, "failed to allocate qpair");
-    }
-}
-
-int nvme_ctrlr_free_io_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_qpair* qpair) {
-    LOG_DEBUG("before release qpair");
-    get_qpair_manager()->release(ctrlr, true);
-    LOG_DEBUG("after release qpair");
-    return 0;
-}
+int nvme_ctrlr_free_io_qpair(struct spdk_nvme_ctrlr* ctrlr, struct spdk_nvme_qpair* qpair) { __builtin_trap() /* STUB: not implemented */; }
 
 typedef int (*spdk_nvme_ns_cmd_rw) (struct spdk_nvme_ns *ns, struct spdk_nvme_qpair *qpair, void *payload, uint64_t lba, uint32_t lba_count, spdk_nvme_cmd_cb cb_fn, void *cb_arg, uint32_t io_flags);
 
 typedef int (*spdk_nvme_ns_cmd_rwv) (struct spdk_nvme_ns *ns, struct spdk_nvme_qpair *qpair, uint64_t lba, uint32_t lba_count, spdk_nvme_cmd_cb cb_fn, void *cb_arg, uint32_t io_flags, spdk_nvme_req_reset_sgl_cb reset_sgl_fn, spdk_nvme_req_next_sge_cb next_sge_fn);
 
-static int io_helper(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags, spdk_nvme_ns_cmd_rw rw_fn) {
-    CBContextBase ctx;
-    int rc = rw_fn(ns, qpair, buffer, lba, lba_count, CBContextBase::cb_fn, &ctx, io_flags);
-    if (rc != 0) return rc;
-    ctx.awaiter.suspend();
-    return ctx.rc;
-}
+static int io_helper(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags, spdk_nvme_ns_cmd_rw rw_fn) { __builtin_trap() /* STUB: not implemented */; }
 
-int nvme_ns_cmd_write(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags) {
-    return io_helper(ns, qpair, buffer, lba, lba_count, io_flags, &spdk_nvme_ns_cmd_write);
-}
+int nvme_ns_cmd_write(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags) { __builtin_trap() /* STUB: not implemented */; }
 
-int nvme_ns_cmd_read(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags) {
-    return io_helper(ns, qpair, buffer, lba, lba_count, io_flags, &spdk_nvme_ns_cmd_read);
-}
+int nvme_ns_cmd_read(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, void* buffer, uint64_t lba, uint32_t lba_count, uint32_t io_flags) { __builtin_trap() /* STUB: not implemented */; }
 
-static int vec_io_helper(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags, spdk_nvme_ns_cmd_rwv rwv_fn) {
-    CBContextBase ctx;
-    ctx.iov = iov;
-    ctx.iovcnt = iovcnt;
-    int rc = rwv_fn(ns, qpair, lba, lba_count, CBContextBase::cb_fn, &ctx, io_flags, CBContextBase::reset_sgl_fn, CBContextBase::next_sge_fn);
-    if (rc != 0) {
-        LOG_DEBUG("early failed, ", VALUE(rc));
-        return rc;
-    }
-    ctx.awaiter.suspend();
-    return ctx.rc;
-}
+static int vec_io_helper(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags, spdk_nvme_ns_cmd_rwv rwv_fn) { __builtin_trap() /* STUB: not implemented */; }
 
-int nvme_ns_cmd_writev(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags) {
-    return vec_io_helper(ns, qpair, iov, iovcnt, lba, lba_count, io_flags, &spdk_nvme_ns_cmd_writev);
-}
+int nvme_ns_cmd_writev(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags) { __builtin_trap() /* STUB: not implemented */; }
 
-int nvme_ns_cmd_readv(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags) {
-    LOG_DEBUG(VALUE(iovcnt), VALUE(lba), VALUE(lba_count));
-    return vec_io_helper(ns, qpair, iov, iovcnt, lba, lba_count, io_flags, &spdk_nvme_ns_cmd_readv);
-}
+int nvme_ns_cmd_readv(struct spdk_nvme_ns* ns, struct spdk_nvme_qpair* qpair, struct iovec *iov, int iovcnt, uint64_t lba, uint32_t lba_count, uint32_t io_flags) { __builtin_trap() /* STUB: not implemented */; }
 
 }   // namespace spdk
 }   // namespace photon

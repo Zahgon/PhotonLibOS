@@ -18,100 +18,30 @@ limitations under the License.
 #include <algorithm>
 
 size_t estring_view::find_first_of(const charset& set) const
-{
-    auto it = begin();
-    for (;it != end(); ++it)
-        if (set.test(*it))
-            return it - begin();
-    return npos;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 size_t estring_view::find_first_not_of(const charset& set) const
-{
-    auto it = begin();
-    for (;it != end(); ++it)
-        if (!set.test(*it))
-            return it - begin();
-    return npos;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 size_t estring_view::find_last_of(const charset& set) const
-{
-    auto it = rbegin();
-    for (;it != rend(); ++it)
-        if (set.test(*it))
-            return &*it - &*begin();
-    return npos;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 size_t estring_view::find_last_not_of(const charset& set) const
-{
-    auto it = rbegin();
-    for (;it != rend(); ++it)
-        if (!set.test(*it))
-            return &*it - &*begin();
-    return npos;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 template<size_t N, typename P> inline
-size_t _to_uint64_check(estring_view s, uint64_t* v, P parse_digit) {
-    size_t i = 0, val = 0;
-    for (; i < s.size(); i++) {
-        unsigned char c = parse_digit(s[i]);
-        if (c >= N) break;
-        val = val * N + c;
-    }
-    if (likely(v)) *v = val;
-    return i;
-}
+size_t _to_uint64_check(estring_view s, uint64_t* v, P parse_digit) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t estring_view::to_uint64_check(uint64_t* v) const {
-    return _to_uint64_check<10>(*this, v, [](char c) { return c - '0'; });
-}
+size_t estring_view::to_uint64_check(uint64_t* v) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline char hex_char_to_digit(char c) {
-    unsigned char cc = c - '0';
-    if (cc < 10) return cc;
-    const unsigned char mask = 'a' - 'A';
-    static_assert(mask == 32, "..."); // single digit
-    c |= mask; // unified to 'a'..'f'
-    cc = c - 'a';
-    return (cc < 6) ? (cc + 10) : -1;
-}
+inline char hex_char_to_digit(char c) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t estring_view::hex_to_uint64_check(uint64_t* v) const {
-    return _to_uint64_check<16>(*this, v, hex_char_to_digit);
-}
+size_t estring_view::hex_to_uint64_check(uint64_t* v) const { __builtin_trap() /* STUB: not implemented */; }
 
-size_t estring_view::to_double_check(double* v) {
-    const int MAX = 32;
-    char buf[MAX + 1], n;
-    if (size() >= MAX) {
-        memcpy(buf, data(), n = MAX);
-    } else {
-        memcpy(buf, data(), n = size());
-    }
-    buf[(int)n] = '\0';
-    char* endptr = nullptr;
-    double val = strtod(buf, &endptr);
-    assert(buf <= endptr && endptr <= buf + n);
-    if (likely(v)) *v = val;
-    return endptr - buf;
-}
+size_t estring_view::to_double_check(double* v) { __builtin_trap() /* STUB: not implemented */; }
 
 estring& estring::append(uint64_t x)
-{
-    auto begin = size();
-    do
-    {
-        *this += '0' + x % 10;
-        x /= 10;
-    } while(x);
-    auto end = size();
-    auto ptr = &(*this)[0];
-    std::reverse(ptr + begin, ptr + end);
-    return *this;
-}
+{ __builtin_trap() /* STUB: not implemented */; }
 
 static_assert(
     std::is_same<estring&, decltype(std::declval<estring>().append(0ULL))>::value,
@@ -170,79 +100,21 @@ static_assert(
 
 namespace photon {
 
-inline uint64_t check_cases(uint64_t x, char a, char z) {
-    uint64_t all_bytes = 0x0101010101010101;
-    uint64_t heptets = x & (0x7f * all_bytes);
-    uint64_t is_ascii = ~x & (0x80 * all_bytes);
-    uint64_t is_gt_Z = heptets + (0x7f - z) * all_bytes;
-    uint64_t is_ge_A = heptets + (0x80 - a) * all_bytes;
-    return (is_ge_A ^ is_gt_Z) & is_ascii;
-}
+inline uint64_t check_cases(uint64_t x, char a, char z) { __builtin_trap() /* STUB: not implemented */; }
 
-inline uint64_t tolower_fast8(uint64_t x) {
-    uint64_t is_upper = check_cases(x, 'A', 'X');
-    return x | (is_upper >> 2);
-}
+inline uint64_t tolower_fast8(uint64_t x) { __builtin_trap() /* STUB: not implemented */; }
 
-inline uint64_t toupper_fast8(uint64_t x) {
-    uint64_t is_lower = check_cases(x, 'a', 'z');
-    return x ^ (is_lower >> 2);
-}
+inline uint64_t toupper_fast8(uint64_t x) { __builtin_trap() /* STUB: not implemented */; }
 
 template<typename F1, typename F8> inline
-void convert_case(char* out, const char* in, size_t len, F1 f1, F8 f8) {
-    if (unlikely(len == 0))
-        len = strlen(in);
-    if (unlikely(len < 8)) {
-        for (size_t i = 0; i < len; i++)
-            out[i] = f1(in[i]);
-    } else {
-        for (size_t i = 0; i < len/8*8; i+=8)
-            *(uint64_t*)&out[i] = f8(*(uint64_t*)&in[i]);
-        *(uint64_t*)&out[len-8] = f8(*(uint64_t*)&in[len-8]);
-    }
-    out[len] = '\0';
-}
+void convert_case(char* out, const char* in, size_t len, F1 f1, F8 f8) { __builtin_trap() /* STUB: not implemented */; }
 
-void tolower_fast(char* out, const char* in, size_t len) {
-    convert_case(out, in, len,
-        [](char x)     { return tolower_fast(x); },
-        [](uint64_t x) { return tolower_fast8(x); });
-}
+void tolower_fast(char* out, const char* in, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-void toupper_fast(char* out, const char* in, size_t len) {
-    convert_case(out, in, len,
-        [](char x)     { return toupper_fast(x); },
-        [](uint64_t x) { return toupper_fast8(x); });
-}
+void toupper_fast(char* out, const char* in, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-inline uint64_t icmp8(const char* a, const char* b) {
-    auto ca = tolower_fast8(*(uint64_t*)a);
-    auto cb = tolower_fast8(*(uint64_t*)b);
-    return __builtin_bswap64(ca) - __builtin_bswap64(cb);
-}
-inline int spaceship(uint64_t x) {
-    uint32_t high = x >> 32, low = x & 0xffffffff;
-    return int(high | (low >> 1) | (low & 1));
-}
-int stricmp_fast(std::string_view a, std::string_view b) {
-    size_t i = 0, len = std::min(a.size(), b.size());
-    if (unlikely(len < 8)) {
-        for (; i < len; i++) {
-            auto ca = tolower_fast(a[i]);
-            auto cb = tolower_fast(b[i]);
-            if (auto x = ca - cb)
-                return x;
-        }
-        return spaceship(a.size() - b.size());
-    }
-    for (; i < len/8*8; i+=8)
-        if (auto x = icmp8(&a[i], &b[i]))
-            return spaceship(x);
-    if (likely(i < len)) // len >= 8
-        if (auto x = icmp8(&a[len-8], &b[len-8]))
-            return spaceship(x);
-    return spaceship(a.size() - b.size());
-}
+inline uint64_t icmp8(const char* a, const char* b) { __builtin_trap() /* STUB: not implemented */; }
+inline int spaceship(uint64_t x) { __builtin_trap() /* STUB: not implemented */; }
+int stricmp_fast(std::string_view a, std::string_view b) { __builtin_trap() /* STUB: not implemented */; }
 
 }

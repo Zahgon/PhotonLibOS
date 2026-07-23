@@ -42,59 +42,28 @@ constexpr size_t MAX_ERRSTRING_SIZE = 4 * 1024;
 template <typename T>
 class Singleton {
 public:
-    static T& getInstance() {
-        static T instance;
-        return instance;
-    }
+    static T& getInstance() { __builtin_trap() /* STUB: not implemented */; }
     // delete copy and move constructors and assign operators
     Singleton(Singleton const&) = delete;             // Copy construct
     Singleton(Singleton&&) = delete;                  // Move construct
     Singleton& operator=(Singleton const&) = delete;  // Copy assign
     Singleton& operator=(Singleton&&) = delete;       // Move assign
 protected:
-    Singleton() {}
-    ~Singleton() {}
+    Singleton() { __builtin_trap() /* STUB: not implemented */; }
+    ~Singleton() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class GlobalSSLContext : public Singleton<GlobalSSLContext> {
 public:
     std::vector<std::unique_ptr<photon::mutex>> mtx;
 
-    static unsigned long threadid_callback() {
-        return (uint64_t)photon::get_vcpu();
-    }
+    static unsigned long threadid_callback() { __builtin_trap() /* STUB: not implemented */; }
 
-    static void lock_callback(int mode, int n, const char* file, int line) {
-        auto& ctx = getInstance();
-        if (mode & CRYPTO_LOCK) {
-            ctx.mtx[n]->lock();
-        } else {
-            ctx.mtx[n]->unlock();
-        }
-    }
+    static void lock_callback(int mode, int n, const char* file, int line) { __builtin_trap() /* STUB: not implemented */; }
 
-    GlobalSSLContext() {
-        SSL_load_error_strings();
-        SSL_library_init();
-        OpenSSL_add_all_ciphers();
-        OpenSSL_add_all_digests();
-        OpenSSL_add_all_algorithms();
-#if OPENSSL_VERSION_NUMBER < 0x10100000LL
-        mtx.clear();
-        for (int i = 0; i < CRYPTO_num_locks(); i++) {
-            mtx.emplace_back(std::make_unique<photon::mutex>());
-        }
-        CRYPTO_set_id_callback(&GlobalSSLContext::threadid_callback);
-        CRYPTO_set_locking_callback(&GlobalSSLContext::lock_callback);
-#endif
-    }
+    GlobalSSLContext() { __builtin_trap() /* STUB: not implemented */; }
 
-    ~GlobalSSLContext() {
-#if OPENSSL_VERSION_NUMBER < 0x10100000LL
-        CRYPTO_set_id_callback(NULL);
-        CRYPTO_set_locking_callback(NULL);
-#endif
-    }
+    ~GlobalSSLContext() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 
@@ -111,75 +80,31 @@ struct ALPNProtos {
         const ALPNProtos* proto;
         size_t pos;
 
-        bool operator==(iterator& rhs) const {
-            return proto == rhs.proto && pos == rhs.pos;
-        }
+        bool operator==(iterator& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-        bool operator!=(iterator& rhs) const { return !(*this == rhs); }
+        bool operator!=(iterator& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-        estring_view sv() const noexcept {
-            if (!proto) return estring_view();
-            return estring_view{(const char*)&proto->buf[pos + 1],
-                                (uint8_t)proto->buf[pos]};
-        }
+        estring_view sv() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-        estring_view operator*() const { return sv(); }
-        iterator& operator++() {
-            if (!proto) return *this;
-            if (proto->buf[pos]) {
-                pos += 1 + proto->buf[pos];
-                if (pos >= proto->buflen) {
-                    proto = nullptr;
-                    pos = 0;
-                }
-            } else {
-                proto = nullptr;
-                pos = 0;
-            }
-            return *this;
-        }
+        estring_view operator*() const { __builtin_trap() /* STUB: not implemented */; }
+        iterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-        iterator operator++(int) {
-            auto ret = *this;
-            ++(*this);
-            return ret;
-        }
+        iterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    iterator begin() const { return {this, 0}; }
-    iterator end() const { return {nullptr, 0}; }
-    estring_view operator[](size_t idx) const {
-        auto it = begin();
-        for (size_t i = 0; i < idx; i++) {
-            ++it;
-        }
-        return *it;
-    }
-    uint8_t bufsize() const { return buflen; }
+    iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+    iterator end() const { __builtin_trap() /* STUB: not implemented */; }
+    estring_view operator[](size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
+    uint8_t bufsize() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <size_t BufSize = 256>
 struct ALPNProtosBuf : public ALPNProtos {
     char __buf[BufSize]{};
 
-    ALPNProtosBuf() : ALPNProtos{(const unsigned char*)__buf, 0} {}
+    ALPNProtosBuf() : ALPNProtos{(const unsigned char*)__buf, 0} { __builtin_trap() /* STUB: not implemented */; }
 
-    int insert(estring_view sv) {
-        if (sv.back() == '\0') sv = sv.substr(0, sv.size() - 1);
-        if (sv.empty()) return -1;
-        size_t pos = 0;
-        while (buf[pos] && pos < BufSize) {
-            pos += 1 + (uint8_t)__buf[pos];
-        }
-        if (pos >= BufSize || pos + sv.size() + 1 >= BufSize) {
-            errno = ENOSPC;
-            return -1;
-        }
-        __buf[pos] = sv.size();
-        memmove(&__buf[pos + 1], sv.data(), sv.size());
-        buflen = pos + sv.size() + 1;
-        return 0;
-    }
+    int insert(estring_view sv) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 
@@ -189,206 +114,32 @@ public:
     char pempassword[MAX_PASSPHASE_SIZE];
     Delegate<estring_view, const std::vector<estring_view>&> alpn_select_cb;
 
-    explicit TLSContextImpl(TLSVersion ver) {
-        char errbuf[4096];
-        const SSL_METHOD *method = nullptr;
-        switch (ver) {
-            case TLSVersion::SSL23:
-                method = SSLv23_method();
-                break;
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-            case TLSVersion::TLS11:
-                method = TLSv1_1_method();
-                break;
-            case TLSVersion::TLS12:
-                method = TLSv1_2_method();
-                break;
-            default:
-                method = TLSv1_2_method();
-#pragma GCC diagnostic pop
-        }
-        ctx = SSL_CTX_new(method);
-        if (ctx == nullptr) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, , "Failed to initial TLS: ", errbuf);
-        }
-        SSL_CTX_set_ecdh_auto(ctx, 1);
-        SSL_CTX_set_alpn_select_cb(ctx, ctx_alpn_select_cb, this);
-    }
+    explicit TLSContextImpl(TLSVersion ver) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~TLSContextImpl() override {
-        if (ctx) SSL_CTX_free(ctx);
-    }
+    ~TLSContextImpl() override { __builtin_trap() /* STUB: not implemented */; }
 
-    static int ctx_alpn_select_cb(SSL* ssl, const unsigned char** out, unsigned char*outlen, const unsigned char* in, unsigned int inlen, void* arg) {
-        auto ctx = ((TLSContextImpl*)arg);
-        assert(ctx->ctx == SSL_get_SSL_CTX(ssl));
-        if (in == nullptr || inlen == 0) {
-            return SSL_TLSEXT_ERR_NOACK;
-        }
-        ALPNProtos pts{in, inlen};
-        std::vector<estring_view> es(pts.begin(), pts.end());
-        auto ret = ctx->alpn_select_cb(es);
-        if (ret.empty()) {
-            return SSL_TLSEXT_ERR_ALERT_FATAL;
-        }
-        *out = (const unsigned char*)ret.data();
-        *outlen = ret.length();
-        return SSL_TLSEXT_ERR_OK;
-    }
+    static int ctx_alpn_select_cb(SSL* ssl, const unsigned char** out, unsigned char*outlen, const unsigned char* in, unsigned int inlen, void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
-    int set_alpn_select_cb(Delegate<estring_view, const std::vector<estring_view>&> cb) override {
-        alpn_select_cb = cb;
-        return 0;
-    }
+    int set_alpn_select_cb(Delegate<estring_view, const std::vector<estring_view>&> cb) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int set_alpn_protos(const std::vector<estring_view>& protos) override {
-        ALPNProtosBuf<4096> buf;
-        for (auto x : protos) buf.insert(x);
-        return SSL_CTX_set_alpn_protos(ctx, buf.buf, buf.buflen);
-    }
+    int set_alpn_protos(const std::vector<estring_view>& protos) override { __builtin_trap() /* STUB: not implemented */; }
 
-    static int pem_password_cb(char* buf, int size, int rwflag, void* ptr) {
-        auto self = (TLSContextImpl*)ptr;
-        strncpy(buf, self->pempassword, size);
-        return strlen(buf);
-    }
-    int set_pass_phrase(const char* pass) override {
-        strncpy(pempassword, pass, sizeof(pempassword)-1);
-        return strlen(pempassword);
-    }
-    int set_cert(const char* cert_str) override {
-        char errbuf[4096];
-        auto bio = BIO_new_mem_buf((void*)cert_str, -1);
-        DEFER(BIO_free(bio));
-        auto cert = PEM_read_bio_X509(bio, nullptr, nullptr, nullptr);
-        if (cert == nullptr) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, "Failed to read X509 cert: ", errbuf);
-        }
-        DEFER(X509_free(cert));
-        auto ret = SSL_CTX_use_certificate(ctx, cert);
-        if (ret != 1) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, errbuf);
-        }
-        return 0;
-    }
-    int set_pkey(const char* key_str, const char* passphrase) override {
-        char errbuf[4096];
-        if (passphrase) {
-            SSL_CTX_set_default_passwd_cb(ctx, &pem_password_cb);
-            SSL_CTX_set_default_passwd_cb_userdata(ctx, this);
-            set_pass_phrase(passphrase);
-        }
-        auto bio = BIO_new_mem_buf((void*)key_str, -1);
-        DEFER(BIO_free(bio));
-        auto key =
-            PEM_read_bio_PrivateKey(bio, nullptr, &pem_password_cb, this);
-        if (key == nullptr) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, "Failed to read private key: ", errbuf);
-        }
-        DEFER(EVP_PKEY_free(key));
-        auto ret = SSL_CTX_use_PrivateKey(ctx, key);
-        if (ret != 1) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, errbuf);
-        }
-        ret = SSL_CTX_check_private_key(ctx);
-        if (ret != 1) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, errbuf);
-        }
-        return 0;
-    }
+    static int pem_password_cb(char* buf, int size, int rwflag, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
+    int set_pass_phrase(const char* pass) override { __builtin_trap() /* STUB: not implemented */; }
+    int set_cert(const char* cert_str) override { __builtin_trap() /* STUB: not implemented */; }
+    int set_pkey(const char* key_str, const char* passphrase) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int set_verify_mode(VerifyMode mode) override {
-        SSL_CTX_set_default_verify_paths(ctx);
-        SSL_CTX_set_verify(ctx, (int)mode, nullptr);
-        return 0;
-    }
+    int set_verify_mode(VerifyMode mode) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int set_ca_cert(const char* ca_cert_str) override {
-        if (!ca_cert_str)
-            LOG_ERROR_RETURN(EINVAL, -1, "ca_cert_str is nullptr");
-        char errbuf[4096];
-        auto bio = BIO_new_mem_buf((void*)ca_cert_str, -1);
-        if (!bio) {
-            LOG_ERROR_RETURN(0, -1, "Failed to create BIO for CA cert");
-        }
-        DEFER(BIO_free(bio));
+    int set_ca_cert(const char* ca_cert_str) override { __builtin_trap() /* STUB: not implemented */; }
 
-        auto store = SSL_CTX_get_cert_store(ctx);
-        if (!store) {
-            LOG_ERROR_RETURN(0, -1, "Failed to get cert store from SSL_CTX");
-        }
-
-        int count = 0;
-        X509* cert = nullptr;
-        while ((cert = PEM_read_bio_X509(bio, nullptr, nullptr, nullptr)) != nullptr) {
-            if (X509_STORE_add_cert(store, cert) != 1) {
-                X509_free(cert);
-                ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-                LOG_ERROR_RETURN(0, -1, "Failed to add CA cert to store: ", errbuf);
-            }
-            X509_free(cert);
-            count++;
-        }
-
-        unsigned long err = ERR_peek_last_error();
-        if (count == 0 || (err && ERR_GET_REASON(err) != PEM_R_NO_START_LINE)) {
-            ERR_error_string_n(err, errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, "Failed to read CA cert from PEM: ", errbuf);
-        }
-        ERR_clear_error();
-
-        SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, nullptr);
-        LOG_DEBUG("Loaded ` CA certificate(s) from PEM string", count);
-        return 0;
-    }
-
-    int set_ca_file(const char* ca_file, const char* ca_path) override {
-        char errbuf[4096];
-        if (!ca_file && !ca_path) {
-            LOG_ERROR_RETURN(EINVAL, -1, "Both ca_file and ca_path are nullptr");
-        }
-        auto ret = SSL_CTX_load_verify_locations(ctx, ca_file, ca_path);
-        if (ret != 1) {
-            ERR_error_string_n(ERR_get_error(), errbuf, MAX_ERRSTRING_SIZE);
-            LOG_ERROR_RETURN(0, -1, "Failed to load CA from file=` path=`: ", ca_file, ca_path, errbuf);
-        }
-        SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, nullptr);
-        LOG_DEBUG("Loaded CA certificates from file=` path=`", ca_file, ca_path);
-        return 0;
-    }
+    int set_ca_file(const char* ca_file, const char* ca_path) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-void __OpenSSLGlobalInit() {
-#ifdef PHOTON_GLOBAL_INIT_OPENSSL
-    (void)GlobalSSLContext::getInstance();
-#endif
-}
+void __OpenSSLGlobalInit() { __builtin_trap() /* STUB: not implemented */; }
 
 TLSContext* new_tls_context(const char* cert_str, const char* key_str,
-                            const char* passphrase, TLSVersion version) {
-    __OpenSSLGlobalInit();
-    auto ret = new TLSContextImpl(version);
-    if (ret->ctx == NULL) {
-        delete ret;
-        LOG_ERROR_RETURN(0, nullptr, "Failed to create TLS context");
-    }
-    if (cert_str && ret->set_cert(cert_str)) {
-        delete ret;
-        LOG_ERROR_RETURN(0, nullptr, "Failed to set TLS cert");
-    };
-    if (key_str && ret->set_pkey(key_str, passphrase)) {
-        delete ret;
-        LOG_ERROR_RETURN(0, nullptr, "Failed to set TLS pkey");
-    }
-    return ret;
-}
+                            const char* passphrase, TLSVersion version) { __builtin_trap() /* STUB: not implemented */; }
 
 class TLSSocketStream : public ForwardSocketStream {
 public:
@@ -396,289 +147,105 @@ public:
     BIO* ssbio;
 
 #if OPENSSL_VERSION_NUMBER < 0x10100000LL
-    static void* BIO_get_data(BIO* b) { return b->ptr; }
+    static void* BIO_get_data(BIO* b) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_set_data(BIO* b, void* ptr) { b->ptr = ptr; }
+    static void BIO_set_data(BIO* b, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int BIO_get_shutdown(BIO* b) { return b->shutdown; }
+    static int BIO_get_shutdown(BIO* b) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_set_shutdown(BIO* b, int num) { b->shutdown = num; }
+    static void BIO_set_shutdown(BIO* b, int num) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int BIO_get_init(BIO* b) { return b->init; }
+    static int BIO_get_init(BIO* b) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_set_init(BIO* b, int num) { b->init = num; }
+    static void BIO_set_init(BIO* b, int num) { __builtin_trap() /* STUB: not implemented */; }
 
-    static BIO_METHOD* BIO_meth_new(int type, const char* name) {
-        auto ret = new BIO_METHOD;
-        memset(ret, 0, sizeof(BIO_METHOD));
-        ret->type = type;
-        ret->name = name;
-        return ret;
-    }
+    static BIO_METHOD* BIO_meth_new(int type, const char* name) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_meth_free(BIO_METHOD* bm) { delete bm; }
+    static void BIO_meth_free(BIO_METHOD* bm) { __builtin_trap() /* STUB: not implemented */; }
 
     static void BIO_meth_set_write(BIO_METHOD* biom,
-                                   int (*write)(BIO*, const char*, int)) {
-        biom->bwrite = write;
-    }
+                                   int (*write)(BIO*, const char*, int)) { __builtin_trap() /* STUB: not implemented */; }
 
     static void BIO_meth_set_read(BIO_METHOD* biom,
-                                  int (*read)(BIO*, char*, int)) {
-        biom->bread = read;
-    }
+                                  int (*read)(BIO*, char*, int)) { __builtin_trap() /* STUB: not implemented */; }
 
     static void BIO_meth_set_puts(BIO_METHOD* biom,
-                                  int (*puts)(BIO*, const char*)) {
-        biom->bputs = puts;
-    }
+                                  int (*puts)(BIO*, const char*)) { __builtin_trap() /* STUB: not implemented */; }
 
     static void BIO_meth_set_ctrl(BIO_METHOD* biom,
-                                  long (*ctrl)(BIO*, int, long, void*)) {
-        biom->ctrl = ctrl;
-    }
+                                  long (*ctrl)(BIO*, int, long, void*)) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_meth_set_create(BIO_METHOD* biom, int (*create)(BIO*)) {
-        biom->create = create;
-    }
+    static void BIO_meth_set_create(BIO_METHOD* biom, int (*create)(BIO*)) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void BIO_meth_set_destroy(BIO_METHOD* biom, int (*destroy)(BIO*)) {
-        biom->destroy = destroy;
-    }
+    static void BIO_meth_set_destroy(BIO_METHOD* biom, int (*destroy)(BIO*)) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-    static BIO_METHOD* BIO_s_sockstream() {
-        static BIO_METHOD* const meth = [] {
-            auto m = BIO_meth_new(BIO_TYPE_SOURCE_SINK, "BIO_PHOTON_SOCKSTREAM");
-            BIO_meth_set_write(m, &TLSSocketStream::ssbio_bwrite);
-            BIO_meth_set_read(m, &TLSSocketStream::ssbio_bread);
-            BIO_meth_set_puts(m, &TLSSocketStream::ssbio_bputs);
-            BIO_meth_set_ctrl(m, &TLSSocketStream::ssbio_ctrl);
-            BIO_meth_set_create(m, &TLSSocketStream::ssbio_create);
-            BIO_meth_set_destroy(m, &TLSSocketStream::ssbio_destroy);
-            return m;
-        }();
-        return meth;
-    }
+    static BIO_METHOD* BIO_s_sockstream() { __builtin_trap() /* STUB: not implemented */; }
 
-    static ISocketStream* get_bio_sockstream(BIO* b) {
-        return (ISocketStream*)BIO_get_data(b);
-    }
+    static ISocketStream* get_bio_sockstream(BIO* b) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int ssbio_bwrite(BIO* b, const char* buf, int cnt) {
-        spill_additional_fp_simd_regs();
-        return get_bio_sockstream(b)->write(buf, cnt);
-    }
+    static int ssbio_bwrite(BIO* b, const char* buf, int cnt) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int ssbio_bread(BIO* b, char* buf, int cnt) {
-        spill_additional_fp_simd_regs();
-        return get_bio_sockstream(b)->recv(buf, cnt);
-    }
+    static int ssbio_bread(BIO* b, char* buf, int cnt) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int ssbio_bputs(BIO* bio, const char* str) {
-        return ssbio_bwrite(bio, str, strlen(str));
-    }
+    static int ssbio_bputs(BIO* bio, const char* str) { __builtin_trap() /* STUB: not implemented */; }
 
-    static long ssbio_ctrl(BIO* b, int cmd, long num, void* ptr) {
-        long ret = 1;
+    static long ssbio_ctrl(BIO* b, int cmd, long num, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-        switch (cmd) {
-            case BIO_C_SET_FILE_PTR:
-                BIO_set_data(b, ptr);
-                BIO_set_shutdown(b, num);
-                BIO_set_init(b, 1);
-                break;
-            case BIO_CTRL_GET_CLOSE:
-                ret = BIO_get_shutdown(b);
-                break;
-            case BIO_CTRL_SET_CLOSE:
-                BIO_set_shutdown(b, num);
-                break;
-            case BIO_CTRL_DUP:
-            case BIO_CTRL_FLUSH:
-                ret = 1;
-                break;
-            default:
-                ret = 0;
-                break;
-        }
-        return (ret);
-    }
+    static int ssbio_create(BIO* bi) { __builtin_trap() /* STUB: not implemented */; }
 
-    static int ssbio_create(BIO* bi) {
-        BIO_set_data(bi, nullptr);
-        BIO_set_init(bi, 0);
-        return (1);
-    }
-
-    static int ssbio_destroy(BIO*) { return 1; }
+    static int ssbio_destroy(BIO*) { __builtin_trap() /* STUB: not implemented */; }
 
     TLSSocketStream(TLSContext* ctx, ISocketStream* stream, SecurityRole r,
                     bool ownership = false)
-        : ForwardSocketStream(stream, ownership) {
-        ssl = SSL_new(((TLSContextImpl*)ctx)->ctx);
-        ssbio = BIO_new(BIO_s_sockstream());
-        BIO_ctrl(ssbio, BIO_C_SET_FILE_PTR, 0, stream);
-        SSL_set_bio(ssl, ssbio, ssbio);
+        : ForwardSocketStream(stream, ownership) { __builtin_trap() /* STUB: not implemented */; }
 
-        switch (r) {
-            case SecurityRole::Client:
-                SSL_set_connect_state(ssl);
-                // Defer the handshake to the first I/O. The SNI hostname is set
-                // via tls_stream_set_hostname() AFTER construction, and it must be
-                // carried in the ClientHello; handshaking here would send the
-                // ClientHello without SNI. SSL_read/SSL_write drives the client
-                // handshake once SNI has been set.
-                return;
-            case SecurityRole::Server:
-                SSL_set_accept_state(ssl);
-                break;
-            default:
-                break;
-        }
+    ~TLSSocketStream() { __builtin_trap() /* STUB: not implemented */; }
 
-        auto handshake = SSL_do_handshake(ssl);
-        while (handshake < 0) {
-            auto err = SSL_get_error(ssl, handshake);
-            if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
-                return;
-            }
-        }
-    }
+    void deal_error() { __builtin_trap() /* STUB: not implemented */; }
 
-    ~TLSSocketStream() {
-        close();
-        SSL_free(ssl);
-    }
+    ssize_t recv(void* buf, size_t cnt, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
 
-    void deal_error() {
-        int err = 0;
-        while ((err = ERR_get_error())) {
-            LOG_ERROR("SSL error: `", ERR_error_string(err, nullptr));
-            switch (ERR_GET_REASON(err)) {
-                case ERR_R_BIO_LIB:
-                    errno = ECONNRESET;
-                    break;
-                case ERR_R_FATAL:
-                case ERR_R_MALLOC_FAILURE:
-                case ERR_R_SHOULD_NOT_HAVE_BEEN_CALLED:
-                case ERR_R_PASSED_NULL_PARAMETER:
-                case ERR_R_INTERNAL_ERROR:
-                case ERR_R_DISABLED:
-                    errno = EIO;
-                    break;
-                default:
-                    errno = EPERM;
-                    break;
-            }
-        }
-    }
+    ssize_t recv(const struct iovec* iov, int iovcnt, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
+    ssize_t send(const void* buf, size_t cnt, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
+    ssize_t send(const struct iovec* iov, int iovcnt, int flags = 0) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t recv(void* buf, size_t cnt, int flags = 0) override {
-        auto ret = SSL_read(ssl, buf, cnt);
-        if (ret < 0) deal_error();
-        return ret;
-    }
+    ssize_t write(const void* buf, size_t cnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t recv(const struct iovec* iov, int iovcnt, int flags = 0) override {
-        // since recv allows partial read
-        return recv(iov[0].iov_base, iov[0].iov_len);
-    }
-    ssize_t send(const void* buf, size_t cnt, int flags = 0) override {
-        auto ret = SSL_write(ssl, buf, cnt);
-        if (ret < 0) deal_error();
-        return ret;
-    }
-    ssize_t send(const struct iovec* iov, int iovcnt, int flags = 0) override {
-        // since send allows partial write
-        return send(iov[0].iov_base, iov[0].iov_len);
-    }
+    ssize_t writev(const struct iovec* iov, int iovcnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t write(const void* buf, size_t cnt) override {
-        return DOIO_LOOP(send(buf, cnt), BufStep((void*&)buf, cnt));
-    }
+    ssize_t read(void* buf, size_t cnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t writev(const struct iovec* iov, int iovcnt) override {
-        if (iovcnt == 1) return write(iov->iov_base, iov->iov_len);
-        SmartCloneIOV<32> ciov(iov, iovcnt);
-        iovector_view v(ciov.ptr, iovcnt);
-        return DOIO_LOOP(send(v.iov, v.iovcnt), BufStepV(v));
-    }
+    ssize_t readv(const struct iovec* iov, int iovcnt) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t read(void* buf, size_t cnt) override {
-        return DOIO_LOOP(recv(buf, cnt), BufStep((void*&)buf, cnt));
-    }
+    ssize_t sendfile(int fd, off_t offset, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t readv(const struct iovec* iov, int iovcnt) override {
-        if (iovcnt == 1) return read(iov->iov_base, iov->iov_len);
-        SmartCloneIOV<32> ciov(iov, iovcnt);
-        iovector_view v(ciov.ptr, iovcnt);
-        return DOIO_LOOP(recv(v.iov, v.iovcnt), BufStepV(v));
-    }
+    int shutdown(ShutdownHow) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t sendfile(int fd, off_t offset, size_t count) override {
-        return sendfile_n(this, fd, offset, count);
-    }
-
-    int shutdown(ShutdownHow) override { return SSL_shutdown(ssl); }
-
-    int close() override {
-        shutdown(ShutdownHow::ReadWrite);
-        if (m_ownership) {
-            return m_underlay->close();
-        } else
-            return 0;
-    }
+    int close() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ISocketStream* new_tls_stream(TLSContext* ctx, ISocketStream* base,
-                              SecurityRole role, bool ownership) {
-    if (!ctx || !base)
-        LOG_ERROR_RETURN(EINVAL, nullptr, "invalid parameters, ", VALUE(ctx),
-                         VALUE(base));
-    LOG_DEBUG("New tls stream on ", VALUE(ctx), VALUE(base));
-    return new TLSSocketStream(ctx, base, role, ownership);
-};
+                              SecurityRole role, bool ownership) { __builtin_trap() /* STUB: not implemented */; };
 
-void tls_stream_set_hostname(ISocketStream* stream, const char* hostname) {
-#if OPENSSL_VERSION_NUMBER >= 0x10100000LL
-    if (auto s1 = dynamic_cast<TLSSocketStream*>(stream)) {
-        if (SSL_set_tlsext_host_name(s1->ssl, hostname) != 1)
-            LOG_ERROR("Failed to set hostname on tls stream: `", VALUE(hostname));
-    } else if (auto s2 = dynamic_cast<ForwardSocketStream*>(stream)) {
-        auto underlay = static_cast<ISocketStream*>(s2->get_underlay_object(0));
-        tls_stream_set_hostname(underlay, hostname);
-    }
-#endif
-}
+void tls_stream_set_hostname(ISocketStream* stream, const char* hostname) { __builtin_trap() /* STUB: not implemented */; }
 
 class TLSSocketClient : public ForwardSocketClient {
 public:
     TLSContext* ctx;
 
     TLSSocketClient(TLSContext* ctx, ISocketClient* underlay, bool ownership)
-        : ForwardSocketClient(underlay, ownership), ctx(ctx) {}
+        : ForwardSocketClient(underlay, ownership), ctx(ctx) { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual ISocketStream* connect(const char* path, size_t count) override {
-        return new_tls_stream(ctx, m_underlay->connect(path, count),
-                              SecurityRole::Client, true);
-    }
+    virtual ISocketStream* connect(const char* path, size_t count) override { __builtin_trap() /* STUB: not implemented */; }
 
     virtual ISocketStream* connect(const EndPoint& remote,
-                                   const EndPoint* local) override {
-        return new_tls_stream(ctx, m_underlay->connect(remote, local),
-                              SecurityRole::Client, true);
-    }
+                                   const EndPoint* local) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ISocketClient* new_tls_client(TLSContext* ctx, ISocketClient* base,
-                              bool ownership) {
-    if (!ctx || !base)
-        LOG_ERROR_RETURN(EINVAL, nullptr, "invalid parameters, ", VALUE(ctx),
-                         VALUE(base));
-    return new TLSSocketClient(ctx, base, ownership);
-}
+                              bool ownership) { __builtin_trap() /* STUB: not implemented */; }
 
 class TLSSocketServer : public ForwardSocketServer {
 public:
@@ -686,44 +253,20 @@ public:
     Handler m_handler;
 
     TLSSocketServer(TLSContext* ctx, ISocketServer* underlay, bool ownership)
-        : ForwardSocketServer(underlay, ownership), ctx(ctx) {}
+        : ForwardSocketServer(underlay, ownership), ctx(ctx) { __builtin_trap() /* STUB: not implemented */; }
 
     virtual ISocketStream* accept(
-        EndPoint* remote_endpoint = nullptr) override {
-        return new_tls_stream(ctx, m_underlay->accept(remote_endpoint),
-                              SecurityRole::Server, true);
-    }
+        EndPoint* remote_endpoint = nullptr) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int forwarding_handler(ISocketStream* stream) {
-        auto s = new_tls_stream(ctx, stream, SecurityRole::Server, false);
-        DEFER(delete s);
-        return m_handler(s);
-    }
+    int forwarding_handler(ISocketStream* stream) { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual ISocketServer* set_handler(Handler handler) override {
-        m_handler = handler;
-        return m_underlay->set_handler(
-            {this, &TLSSocketServer::forwarding_handler});
-    }
+    virtual ISocketServer* set_handler(Handler handler) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ISocketServer* new_tls_server(TLSContext* ctx, ISocketServer* base,
-                              bool ownership) {
-    if (!ctx || !base)
-        LOG_ERROR_RETURN(EINVAL, nullptr, "invalid parameters, ", VALUE(ctx),
-                         VALUE(base));
-    return new TLSSocketServer(ctx, base, ownership);
-}
+                              bool ownership) { __builtin_trap() /* STUB: not implemented */; }
 
-estring_view tls_stream_get_alpn_selected(ISocketStream* stream) {
-    auto s = dynamic_cast<TLSSocketStream*>(stream);
-    if (!s) return {};
-    const unsigned char* data;
-    unsigned int len;
-    SSL_get0_alpn_selected(s->ssl, &data, &len);
-    if (!data) return {};
-    return {(char*)data, len};
-}
+estring_view tls_stream_get_alpn_selected(ISocketStream* stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace net
 }  // namespace photon

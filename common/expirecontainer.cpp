@@ -24,147 +24,26 @@ ExpireContainerBase::ExpireContainerBase(uint64_t lifespan,
     : _lifespan(lifespan),
       _num_limit(num_limit),
       _timer(std::max(static_cast<uint64_t>(1000), timer_cycle),
-             {this, &ExpireContainerBase::expire}, true, 8ULL * 1024 * 1024) {}
+             {this, &ExpireContainerBase::expire}, true, 8ULL * 1024 * 1024) { __builtin_trap() /* STUB: not implemented */; }
 
-auto ExpireContainerBase::insert(Item* item) -> std::pair<iterator, bool> {
-    return _set.emplace(item);
-}
+auto ExpireContainerBase::insert(Item* item) -> std::pair<iterator, bool> { __builtin_trap() /* STUB: not implemented */; }
 
-auto ExpireContainerBase::__find_prelock(const Item& key_item) -> iterator {
-    auto it = _set.find((Item*)&key_item);
-    return it;
-}
+auto ExpireContainerBase::__find_prelock(const Item& key_item) -> iterator { __builtin_trap() /* STUB: not implemented */; }
 
-auto ExpireContainerBase::find(const Item& key_item) -> iterator {
-    SCOPED_LOCK(_lock);
-    return __find_prelock(key_item);
-}
+auto ExpireContainerBase::find(const Item& key_item) -> iterator { __builtin_trap() /* STUB: not implemented */; }
 
-void ExpireContainerBase::clear() {
-    for (auto x : ({
-             SCOPED_LOCK(_lock);
-             _list.node = nullptr;
-             Set(std::move(_set));
-         })) {
-        delete x;
-    }
-}
+void ExpireContainerBase::clear() { __builtin_trap() /* STUB: not implemented */; }
 
-uint64_t ExpireContainerBase::expire() {
-    ({
-        SCOPED_LOCK(_lock);
-        _list.split_by_predicate([&](Item* x) {
-            bool ret = (x->_timeout.expiration() < photon::now) ||
-                       (_set.size() > _num_limit);
-            if (ret) {
-                _set.erase(x);
-            }
-            return ret;
-        });
-    }).delete_all();
-    return 0;
-}
+uint64_t ExpireContainerBase::expire() { __builtin_trap() /* STUB: not implemented */; }
 
-bool ExpireContainerBase::keep_alive(const Item& x, bool insert_if_not_exists) {
-    DEFER(expire());
-    SCOPED_LOCK(_lock);
-    auto it = __find_prelock(x);
-    if (it == _set.end() && insert_if_not_exists) {
-        auto ptr = x.construct();
-        auto pr = insert(ptr);
-        if (!pr.second) delete ptr;
-        it = pr.first;
-    }
-    if (it == _set.end()) return false;
-    enqueue(*it);
-    return true;
-}
+bool ExpireContainerBase::keep_alive(const Item& x, bool insert_if_not_exists) { __builtin_trap() /* STUB: not implemented */; }
 
 auto ObjectCacheBase::ref_acquire(const Item& key_item,
                                   Delegate<void, void*> ctor,
-                                  uint64_t failure_cooldown) -> Item* {
-    Base::iterator holder;
-    Item* item = nullptr;
-    DEFER(expire());
-    do {
-        SCOPED_LOCK(_lock);
-        holder = Base::__find_prelock(key_item);
-        if (holder == Base::end()) {
-            auto x = key_item.construct();
-            auto pr = insert(x);
-            if (!pr.second) delete x;
-            holder = pr.first;
-        }
-        _list.pop(*holder);
-        item = (ItemPtr)*holder;
-        if (item->_recycle) {
-            holder = end();
-            item = nullptr;
-            blocker.wait(_lock);
-        } else {
-            item->_refcnt++;
-        }
-    } while (!item);
-    {
-        SCOPED_LOCK(item->_mtx);
-        auto ts = photon::sat_sub(photon::now, failure_cooldown);
-        if (!item->_obj && item->_failure <= ts) {
-            ctor(item);
-            if (!item->_obj) item->_failure = photon::now;
-        }
-    }
-    if (!item->_obj) {
-        ref_release(item, false, true);
-        return nullptr;
-    }
-    return item;
-}
+                                  uint64_t failure_cooldown) -> Item* { __builtin_trap() /* STUB: not implemented */; }
 
-void* ObjectCacheBase::ref_release(ItemPtr item, bool recycle, bool destroy) {
-    DEFER(expire());
-    photon::semaphore sem;
-    void* ret = nullptr;
-    {
-        SCOPED_LOCK(_lock);
-        if (item->_recycle) recycle = false;
-        if (recycle) {
-            item->_recycle = &sem;
-        }
-        item->_refcnt--;
-        if (item->_refcnt == 0) {
-            if (item->_recycle) {
-                item->_recycle->signal(1);
-            } else {
-                item->_failure = 0;
-                enqueue(item);
-            }
-        }
-    }
-    if (recycle) {
-        sem.wait(1);
-        {
-            SCOPED_LOCK(_lock);
-            assert(item->_refcnt == 0);
-            _set.erase(item);
-        }
-        if (!destroy) {
-            std::swap(ret, item->_obj);
-        }
-        delete item;
-        blocker.notify_all();
-    }
-    return ret;
-}
+void* ObjectCacheBase::ref_release(ItemPtr item, bool recycle, bool destroy) { __builtin_trap() /* STUB: not implemented */; }
 
 // the argument `key` plays the roles of (type-erased) key
 void* ObjectCacheBase::release(const Item& key_item, bool recycle,
-                               bool destroy) {
-    ItemPtr item;
-    {
-        SCOPED_LOCK(_lock);
-        auto it = ExpireContainerBase::TypedIterator<Item>(Base::__find_prelock(key_item));
-        if (it == end()) return nullptr;
-        item = *it;
-    }
-    return ref_release(item, recycle, destroy);
-}
+                               bool destroy) { __builtin_trap() /* STUB: not implemented */; }
